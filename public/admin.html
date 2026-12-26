@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin | TM Automotive</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<main id="signin" hidden>
+  <form id="login">
+    <img src="/tm-logo.webp" alt="TM Automotive" width="170" height="120">
+    <h1>Admin sign-in</h1>
+    <label>Username<input id="user" autocomplete="username" autocapitalize="none" required></label>
+    <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+    <button class="main">Sign in</button>
+    <p class="msg" role="alert"></p>
+  </form>
+</main>
+<div id="desk" hidden>
+  <header><b>TM Automotive admin</b><nav><a href="/">View site</a><button id="logout">Sign out</button></nav></header>
+  <main>
+    <p id="lock"></p>
+    <section id="list">
+      <div class="top"><h1>Vehicles</h1><button class="main" id="add">Add a vehicle</button></div>
+      <p class="msg" role="status"></p>
+      <div id="rows"></div>
+      <button id="clear">Remove all sample vehicles</button>
+    </section>
+    <section id="edit" hidden>
+      <button id="back">Back to vehicles</button>
+      <h1 id="title"></h1>
+      <form id="vehicle">
+        <label class="wide">Name<input id="name" maxlength="40" required placeholder="F-150"></label>
+        <label>Year<input id="year" type="number" min="1900" max="2100" required></label>
+        <label>Miles<input id="miles" type="number" min="0" max="2000000" required></label>
+        <label>Price in dollars<input id="price" type="number" min="0" max="10000000" required></label>
+        <label>Type<select id="type"><option>Cars</option><option>SUVs</option><option>Trucks and vans</option></select></label>
+        <label>Previous owners<input id="owners" type="number" min="0" max="99"></label>
+        <label>Highway mpg<input id="mpg" type="number" min="0" max="999"></label>
+        <label>Seats<input id="seats" type="number" min="1" max="99"></label>
+        <label>Background color<input id="stage" type="color"></label>
+        <label class="wide">Notes for buyers<textarea id="notes" rows="4" maxlength="1000"></textarea></label>
+        <fieldset class="wide"><legend>Drawing, shown until you add pictures</legend>
+          <label>Body<select id="shape"></select></label><label>Paint<input id="paint" type="color"></label><div id="preview"></div></fieldset>
+        <label class="check wide"><input id="visible" type="checkbox"> Show on the site</label>
+        <button class="main wide">Save</button>
+        <p class="msg wide" role="status"></p>
+      </form>
+      <section id="pictures">
+        <h2>Pictures</h2>
+        <p>The first picture is the one that drives in. Pictures with the background removed stand on the stage, and others show in a frame.</p>
+        <label class="main file">Add pictures<input id="files" type="file" accept="image/*" multiple></label>
+        <p class="msg" role="status"></p>
+        <div id="photos"></div>
+      </section>
+    </section>
+    <section id="shop">
+      <h2>Contact details</h2>
+      <form id="settings">
+        <label>Phone for texts<input id="phone" type="tel" required maxlength="30"></label>
+        <label>Hours<input id="hours" maxlength="120"></label>
+        <label class="wide">Address<input id="address" maxlength="120"></label>
+        <label class="check wide"><input id="live" type="checkbox"> Open the site to the public</label>
+        <button class="main wide">Save contact details</button>
+        <p class="msg wide" role="status"></p>
+      </form>
+    </section>
+  </main>
+</div>
+<script type="module" src="/admin.js"></script>
+</body>
+</html>
