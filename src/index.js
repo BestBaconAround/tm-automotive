@@ -1,4 +1,4 @@
-import { DEFAULTS, Refusal, readSettings, readVehicle, whole } from '../docs/rules.js';
+import { DEFAULTS, Refusal, readSettings, readVehicle, whole, words } from '../docs/rules.js';
 import { samples } from '../docs/samples.js';
 
 const FIELDS = ['name', 'year', 'miles', 'price', 'type', 'shape', 'paint', 'stage', 'owners', 'mpg', 'seats', 'notes', 'visible', 'sample'];
@@ -21,7 +21,7 @@ async function setUp(db) {
       owners INTEGER, mpg INTEGER, seats INTEGER, notes TEXT NOT NULL DEFAULT '', visible INTEGER NOT NULL DEFAULT 1,
       sample INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)`,
     `CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, vehicle TEXT NOT NULL, mime TEXT NOT NULL, w INTEGER NOT NULL, h INTEGER NOT NULL,
-      cut INTEGER NOT NULL DEFAULT 0, pos INTEGER NOT NULL, data BLOB NOT NULL)`,
+      alt TEXT NOT NULL DEFAULT '', cut INTEGER NOT NULL DEFAULT 0, pos INTEGER NOT NULL, data BLOB NOT NULL)`,
     'CREATE INDEX IF NOT EXISTS photos_vehicle ON photos (vehicle, pos)',
     'CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, pass TEXT NOT NULL, expires INTEGER NOT NULL)',
@@ -42,10 +42,10 @@ const insertVehicle = (db, id, v, created, or = '') =>
 async function vehicles(db, all) {
   const [list, pics] = await db.batch([
     db.prepare(`SELECT id, ${FIELDS} FROM vehicles ${all ? '' : 'WHERE visible = 1'} ORDER BY sample, created DESC, id`),
-    db.prepare('SELECT id, vehicle, w, h, cut FROM photos ORDER BY pos'),
+    db.prepare('SELECT id, vehicle, w, h, alt, cut FROM photos ORDER BY pos'),
   ]);
   return list.results.map(v => ({
-    ...v, photos: pics.results.filter(p => p.vehicle === v.id).map(({ id, w, h, cut }) => ({ id, w, h, cut })),
+    ...v, photos: pics.results.filter(p => p.vehicle === v.id).map(({ id, w, h, alt, cut }) => ({ id, w, h, alt, cut })),
   }));
 }
 async function settings(db) {
@@ -154,12 +154,15 @@ async function admin(request, env, url) {
       const { n, last } = await db.prepare('SELECT COUNT(*) AS n, COALESCE(MAX(pos), 0) AS last FROM photos WHERE vehicle = ?').bind(id).first();
       if (n >= MAX_PHOTOS) throw new Refusal(400, `A vehicle can have at most ${MAX_PHOTOS} pictures.`);
       const photo = crypto.randomUUID();
-      await db.prepare('INSERT INTO photos VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      await db.prepare('INSERT INTO photos (id, vehicle, mime, w, h, cut, pos, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(photo, id, mime, whole(q.get('w'), 'Width', 1, 10_000), whole(q.get('h'), 'Height', 1, 10_000), q.get('cut') === '1' ? 1 : 0, last + 1, bytes).run();
       return json({ id: photo }, 201);
     }
     case 'POST photos/id/first':
       await db.prepare('UPDATE photos SET pos = (SELECT MIN(p.pos) - 1 FROM photos p WHERE p.vehicle = photos.vehicle) WHERE id = ?').bind(id).run();
+      return json({ ok: true });
+    case 'PUT photos/id':
+      await db.prepare('UPDATE photos SET alt = ? WHERE id = ?').bind(words((await body(request)).alt, 'Description', 150), id).run();
       return json({ ok: true });
     case 'DELETE photos/id':
       await db.prepare('DELETE FROM photos WHERE id = ?').bind(id).run();

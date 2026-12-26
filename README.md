@@ -29,6 +29,12 @@ The username is `admin`. Vehicles added here stay on your computer.
 
 After that, each push to `main` updates the site. Changing `ADMIN_PASSWORD` signs everyone out.
 
+## Before the official launch
+
+- Fill in the highlighted parts of `docs/privacy.html` and `docs/terms.html`, update the hosting section, and have a lawyer review both.
+- If you add analytics or ads, turn the notice in `docs/cookies.js` into a real choice made before they load.
+- Delete `docs/prototype.js` and `docs/prototype-photos/`.
+
 ## Tests
 
 `npm test` starts a temporary copy of the site and checks the lock, sign-in, vehicles, pictures and settings.

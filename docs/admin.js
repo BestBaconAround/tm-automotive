@@ -19,14 +19,15 @@ async function act(box, button, f) {
   if (button) button.disabled = true;
   try { await f(); } catch (e) { say(box, e.message, true); } finally { if (button) button.disabled = false; }
 }
-/** Deleting takes two presses: the first changes the button to a question. */
-function sure(button, question) {
+/** Deleting takes two presses: the first changes the button to a question, and says so to screen readers. */
+function sure(button, question, box) {
   if (button.dataset.sure) return true;
-  const before = button.textContent;
+  const before = button.innerHTML;
   button.dataset.sure = 1;
   button.textContent = question;
   button.classList.add('danger');
-  setTimeout(() => { if (button.isConnected) { delete button.dataset.sure; button.textContent = before; button.classList.remove('danger'); } }, 4000);
+  say(box, `${question} Press the button again to delete.`);
+  setTimeout(() => { if (button.isConnected) { delete button.dataset.sure; button.innerHTML = before; button.classList.remove('danger'); say(box, ''); } }, 8000);
   return false;
 }
 
@@ -42,9 +43,9 @@ async function load() {
   $('live').checked = data.settings.live === '1';
   $('lock').textContent = DEMO ? 'This is a demo. Your changes are saved only in this browser, so nobody else sees them.' : $('live').checked ? 'The site is open to anyone with the address.' : 'The site is locked. Only someone signed in here can see it.';
   $('clear').hidden = !cars.some(c => c.sample);
-  $('rows').innerHTML = cars.map(c => `<div class="item" data-id="${c.id}"><div class="pic" style="background:${c.stage}">${c.photos.length ? `<img src="${photoUrl(c.photos[0].id)}" alt="">` : draw(c)}</div>
+  $('rows').innerHTML = cars.map(c => `<li class="item" data-id="${c.id}"><div class="pic" aria-hidden="true" style="background:${c.stage}">${c.photos.length ? `<img src="${photoUrl(c.photos[0].id)}" alt="">` : draw(c)}</div>
 <div><b>${c.year} ${esc(c.name)}</b><br>$${c.price.toLocaleString('en-US')}, ${c.miles.toLocaleString('en-US')} miles${c.sample ? '<br>Sample' : ''}${c.visible ? '' : '<br>Hidden from the site'}</div>
-<div class="acts"><button data-do="edit">Edit</button><button data-do="delete">Delete</button></div></div>`).join('') || '<p>No vehicles yet.</p>';
+<div class="acts"><button data-do="edit">Edit<span class="vh"> ${c.year} ${esc(c.name)}</span></button><button data-do="delete">Delete<span class="vh"> ${c.year} ${esc(c.name)}</span></button></div></li>`).join('') || '<li>No vehicles yet.</li>';
   show(true);
 }
 
@@ -67,13 +68,15 @@ function edit(id) {
   pictures(c);
   preview();
   scrollTo(0, 0);
+  $('title').focus();
 }
 const pictures = c => {
-  $('photos').innerHTML = c.photos.map((p, n) => `<figure data-id="${p.id}"><img src="${photoUrl(p.id)}" alt="Picture ${n + 1}"><div class="acts">${n ? '<button data-do="first">Make first</button>' : ''}<button data-do="delete">Delete</button></div></figure>`).join('');
+  $('photos').innerHTML = c.photos.map((p, n) => `<li data-id="${p.id}"><img src="${photoUrl(p.id)}" alt="${esc(p.alt || `Picture ${n + 1}, not described yet`)}"><label>Description of picture ${n + 1}<input maxlength="150" value="${esc(p.alt || '')}"></label><div class="acts">${n ? `<button data-do="first">Make first<span class="vh">, picture ${n + 1}</span></button>` : ''}<button data-do="delete">Delete<span class="vh"> picture ${n + 1}</span></button></div></li>`).join('');
 };
 function close() {
   $('edit').hidden = true;
   $('list').hidden = $('shop').hidden = false;
+  $('top').focus();
 }
 
 /** Shrinks a picture to fit the database, and notes whether its background has been removed. */
@@ -107,6 +110,7 @@ $('login').onsubmit = e => {
     $('password').value = '';
     say($('login'), '');
     await load();
+    $('top').focus();
   });
 };
 $('logout').onclick = e => act($('list'), e.target, async () => { await api('logout', 'POST'); close(); show(false); });
@@ -117,9 +121,9 @@ $('rows').onclick = e => {
   if (!b) return;
   const id = b.closest('.item').dataset.id;
   if (b.dataset.do === 'edit') return edit(id);
-  if (sure(b, 'Delete for good?')) act($('list'), b, async () => { await api('admin/vehicles/' + id, 'DELETE'); await load(); say($('list'), 'Vehicle deleted.'); });
+  if (sure(b, 'Delete for good?', $('list'))) act($('list'), b, async () => { await api('admin/vehicles/' + id, 'DELETE'); await load(); say($('list'), 'Vehicle deleted.'); $('top').focus(); });
 };
-$('clear').onclick = e => { if (sure(e.target, 'Remove every sample?')) act($('list'), e.target, async () => { await api('admin/samples', 'DELETE'); await load(); say($('list'), 'Samples removed.'); }); };
+$('clear').onclick = e => { if (sure(e.target, 'Remove every sample?', $('list'))) act($('list'), e.target, async () => { await api('admin/samples', 'DELETE'); await load(); say($('list'), 'Samples removed.'); $('top').focus(); }); };
 $('vehicle').oninput = preview;
 $('vehicle').onsubmit = e => {
   e.preventDefault();
@@ -155,13 +159,21 @@ $('files').onchange = async e => {
 $('photos').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
-  const pic = 'admin/photos/' + encodeURIComponent(b.closest('figure').dataset.id);
-  if (b.dataset.do === 'delete' && !sure(b, 'Delete picture?')) return;
+  const pic = 'admin/photos/' + encodeURIComponent(b.closest('li').dataset.id);
+  if (b.dataset.do === 'delete' && !sure(b, 'Delete picture?', $('pictures'))) return;
   act($('pictures'), b, async () => {
     await (b.dataset.do === 'delete' ? api(pic, 'DELETE') : api(pic + '/first', 'POST'));
     await load();
     pictures(cars.find(c => c.id === open));
     say($('pictures'), 'Saved.');
+  });
+};
+$('photos').onchange = e => {
+  const id = e.target.closest('li').dataset.id, alt = e.target.value;
+  act($('pictures'), null, async () => {
+    await api('admin/photos/' + encodeURIComponent(id), 'PUT', { alt });
+    await load();
+    say($('pictures'), 'Description saved.');
   });
 };
 $('settings').onsubmit = e => {

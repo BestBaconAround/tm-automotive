@@ -12,7 +12,7 @@ export const whole = (v, label, min, max, optional) => {
   if (!Number.isInteger(n) || n < min || n > max) throw new Refusal(400, `${label} must be a whole number from ${min} to ${max}.`);
   return n;
 };
-const words = (v, label, max, required) => {
+export const words = (v, label, max, required) => {
   const s = typeof v === 'string' ? v.trim() : '';
   if (required && !s) throw new Refusal(400, `${label} is required.`);
   if (s.length > max) throw new Refusal(400, `${label} can be at most ${max} characters.`);

@@ -18,10 +18,11 @@ studio:()=>`<svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice"><ci
 night:()=>`<svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#251b49"/><stop offset="1" stop-color="#b4476a"/></linearGradient></defs><path d="M0 0H1600V600H0Z" fill="url(#n)"/><circle cx="1130" cy="210" r="60" fill="#ffe9c9"/>${Array.from({length:46},(_,i)=>`<circle cx="${i*347%1600}" cy="${i*131%330}" r="${1+i%3*.7}" fill="#fff4e6"/>`).join('')}<path d="M0 470C200 380 330 440 500 410S860 330 1040 420S1420 370 1600 430V600H0Z" fill="#6b2f63"/><path d="M0 540C260 460 480 530 720 500S1240 450 1600 530V600H0Z" fill="#3b2150"/>${Array.from({length:26},(_,i)=>`<path d="M${i*62+i*i%23} 600V${566-i*37%34}h6V600Z" fill="#1d1830"/>`).join('')}</svg>`,
 desert:()=>`<svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc27a"/><stop offset="1" stop-color="#ffe9c4"/></linearGradient></defs><path d="M0 0H1600V600H0Z" fill="url(#d)"/><circle cx="420" cy="250" r="90" fill="#fff6df"/><path d="M0 480H180L220 380H480L520 470H900L960 340H1250L1300 460H1600V600H0Z" fill="#eea06b"/><path d="M0 540H90L130 420H330L372 540H1080L1130 430H1430L1480 530H1600V600H0Z" fill="#d06b3c"/><path d="M330 420L372 540H290ZM1430 430L1480 530H1380Z" fill="#a94a26"/><path d="M0 575C400 540 900 600 1600 560V600H0Z" fill="#b9512b"/></svg>`};
 
+const describe = (v, n) => `${v.year} ${v.name}, ${v.photos[n].alt || `picture ${n + 1} of ${v.photos.length}`}`;
 /* A cut-out stands on the stage. Any other photo is shown as a framed print. */
 const photo = (v, n) => {
   const p = v.photos[n];
-  return `<img src="${photoUrl(p.id)}" width="${p.w}" height="${p.h}" class="${p.cut ? 'cut' : 'print'}" alt="${esc(v.name)}, picture ${n + 1}">`;
+  return `<img src="${photoUrl(p.id)}" width="${p.w}" height="${p.h}" class="${p.cut ? 'cut' : 'print'}" alt="${esc(describe(v, n))}">`;
 };
 const small = v => (v.photos.length ? photo(v, 0) : draw(v));
 const onStage = v => {
@@ -54,11 +55,12 @@ function lineup() {
   if (k) list.sort(([a], [b]) => (a[k] - b[k]) * (k === 'year' ? -1 : 1));
   $('types').innerHTML = ['', ...new Set(CARS.map(c => c.type))].map(t =>
     `<button class="pill" data-t="${esc(t)}" aria-pressed="${st.type === t}">${esc(t) || 'All'} (${CARS.filter(c => !t || c.type === t).length})</button>`).join('');
+  $('count').textContent = `${list.length} vehicles shown`;
   $('cards').innerHTML = list.map(([c, n]) =>
-    `<button data-n="${n}" style="--b:${c.stage}"><span class="big">${esc(c.name)}</span><span>${c.year}, ${miles(c)}</span><strong>${usd(c.price)}</strong>${small(c)}</button>`).join('');
+    `<li><button data-n="${n}" style="--b:${c.stage}"><span class="big">${esc(c.name)}</span><span>${c.year}, ${miles(c)}</span><strong>${usd(c.price)}</strong><span aria-hidden="true">${small(c)}</span></button></li>`).join('');
 }
 
-const angles = (v, tag) => v.photos.map((p, n) => `<button ${tag} data-v="${n}" aria-pressed="${n === st.view}" aria-label="Picture ${n + 1}"><img src="${photoUrl(p.id)}" alt=""></button>`).join('');
+const angles = v => v.photos.map((p, n) => `<button data-v="${n}" aria-pressed="${n === st.view}" aria-label="${esc(p.alt || `Picture ${n + 1}`)}"><img src="${photoUrl(p.id)}" alt=""></button>`).join('');
 
 function render(dir) {
   const v = cur(), stage = $('stage'), studio = st.scene === 'studio';
@@ -75,8 +77,8 @@ function render(dir) {
   $('go').textContent = 'Text to book';
   $('scenes').querySelector('.row').innerHTML = Object.entries(SCENE).map(([k, t]) => `<button type="button" class="pill" data-k="${k}" aria-pressed="${k === st.scene}">${t}</button>`).join('');
   $('angles').hidden = $('closes').hidden = v.photos.length < 2;
-  $('angles').innerHTML = angles(v, '');
-  $('closes').innerHTML = v.photos.map((p, n) => `<button class="pill" data-v="${n}" aria-pressed="${n === st.view}" aria-label="Picture ${n + 1}">${n + 1}</button>`).join('');
+  $('angles').innerHTML = angles(v);
+  $('closes').innerHTML = v.photos.map((p, n) => `<button class="pill" data-v="${n}" aria-pressed="${n === st.view}" aria-label="${n + 1}, ${esc(p.alt || 'picture')}">${n + 1}</button>`).join('');
   $('detail').style.setProperty('--b', v.stage);
   $('zoom').innerHTML = v.photos.length ? photo(v, st.view) : draw(v, '590 60 400 300');
   $('dh').textContent = `${v.name} up close`;
@@ -85,6 +87,7 @@ function render(dir) {
   $('notes').textContent = v.notes;
   $('sum').textContent = `${v.year} ${v.name}, ${miles(v)}, ${usd(v.price)}`;
   $('mini').innerHTML = small(v);
+  $('now').textContent = `Vehicle ${st.car + 1} of ${CARS.length}: ${v.year} ${v.name}, ${usd(v.price)} fixed price, ${miles(v)}${v.photos.length > 1 ? `. Showing ${v.photos[st.view].alt || `picture ${st.view + 1}`}` : ''}`;
   compose();
   park(dir);
 }
@@ -125,7 +128,7 @@ const on = (id, tag, f) => $(id).addEventListener('click', e => { const b = e.ta
 $('next').onclick = () => pick(st.car + 1);
 $('prev').onclick = () => pick(st.car - 1, -1);
 $('stage').addEventListener('keydown', e => { if (e.key === 'ArrowRight') pick(st.car + 1); if (e.key === 'ArrowLeft') pick(st.car - 1, -1); });
-on('cards', 'button', b => { $('stage').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); pick(+b.dataset.n); });
+on('cards', 'button', b => { $('stage').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); pick(+b.dataset.n); $('name').focus({ preventScroll: true }); });
 on('angles', 'button', b => face(+b.dataset.v, 'angles'));
 on('closes', 'button', b => face(+b.dataset.v, 'closes'));
 on('scenes', 'button', b => { st.scene = b.dataset.k; render(0); $('scenes').querySelector(`[data-k=${st.scene}]`).focus({ preventScroll: true }); });
@@ -135,9 +138,29 @@ let grab = null;
 $('lot').onpointerdown = e => { if (cur().photos.length > 1) { grab = e.clientX; $('lot').setPointerCapture(e.pointerId); e.preventDefault(); } };
 $('lot').onpointermove = e => { if (grab === null) return; const d = e.clientX - grab; if (Math.abs(d) > 70) { face(st.view + (d > 0 ? 1 : -1)); grab = e.clientX; } };
 $('lot').onpointerup = $('lot').onpointercancel = () => { grab = null; };
-$('form').oninput = compose;
-$('form').onsubmit = e => e.preventDefault();
+/** Puts a message beside each field that needs fixing, and moves to the first one. */
+function check() {
+  const problems = [
+    ['who', $('who').value.trim() ? '' : 'Enter your name so we know who is coming.'],
+    ['day', !$('day').value ? 'Pick a day for your visit.' : $('day').value < $('day').min ? 'Pick today or a later day.' : ''],
+  ];
+  for (const [id, text] of problems) {
+    $(id + '-bad').textContent = text;
+    $(id).setAttribute('aria-invalid', !!text);
+  }
+  const first = problems.find(([, text]) => text);
+  if (first) $(first[0]).focus();
+  return !first;
+}
+$('form').oninput = e => {
+  const bad = $(e.target.id + '-bad');
+  if (bad) { bad.textContent = ''; e.target.removeAttribute('aria-invalid'); }
+  compose();
+};
+$('form').onsubmit = e => { e.preventDefault(); if (check()) $('sms').click(); };
+$('sms').onclick = e => { if (!check()) e.preventDefault(); };
 $('copy').onclick = async () => {
+  if (!check()) return;
   try { await navigator.clipboard.writeText($('text').textContent); $('done').textContent = 'Copied'; }
   catch { $('done').textContent = 'Could not copy. Select the message above instead.'; }
 };

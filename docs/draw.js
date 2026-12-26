@@ -14,7 +14,7 @@ const wheel=(x,y,r)=>{const n=5,q=r*.7;
  const inner=`<circle r="${q}" fill="#34353b"/>`+Array.from({length:n},(_,i)=>`<path d="M${-r*(n>5?.05:.11)} 0L${-r*(n>5?.045:.08)} ${-q}H${r*(n>5?.045:.08)}L${r*(n>5?.05:.11)} 0Z" fill="#dfe1e6" transform="rotate(${i*360/n})"/>`).join('')+`<circle r="${q}" fill="none" stroke="#dfe1e6" stroke-width="5"/>`;
  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#17171b"/><g class="wheel"><circle r="${r-3}" fill="#17171b"/>${inner}<circle r="${r*.13}" fill="#8e929b"/></g></g>`};
 export const draw=(v,box='0 0 1000 340')=>{const c={...SHAPE[v.shape],...v};const u='u'+uid++,wy=328-c.r,p=c.paint;
- return `<svg viewBox="${box}" role="img" aria-label="Drawing of a ${NAMES[c.shape].toLowerCase()}" ${box[0]=='0'?'':'preserveAspectRatio="xMidYMid slice"'}>
+ return `<svg viewBox="${box}" role="img" focusable="false" aria-label="Drawing of a ${NAMES[c.shape].toLowerCase()}" ${box[0]=='0'?'':'preserveAspectRatio="xMidYMid slice"'}>
 <defs><clipPath id="${u}b"><path d="${c.body}"/></clipPath><clipPath id="${u}g"><path d="${c.glass}"/></clipPath><linearGradient id="${u}l" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="${u}w" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4c5a68"/><stop offset="1" stop-color="#1b2028"/></linearGradient><linearGradient id="${u}h"><stop stop-color="#fff3c4" stop-opacity=".75"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs>
 <ellipse cx="500" cy="328" rx="470" ry="13" fill="#000" opacity=".32"/>
 <path class="beam" d="M940 200L1500 130V340L940 226Z" fill="url(#${u}h)"/>

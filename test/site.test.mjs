@@ -58,6 +58,8 @@ test('a vehicle can be added, changed, hidden and deleted', async () => {
   const second = await (await call(`/api/admin/vehicles/${id}/photos?w=1&h=1&cut=0`, 'POST', png)).json();
   await call(`/api/admin/photos/${second.id}/first`, 'POST');
   assert.equal((await find('/api/admin/all')).photos[0].id, second.id);
+  await call('/api/admin/photos/' + second.id, 'PUT', { alt: 'front corner' });
+  assert.equal((await find('/api/admin/all')).photos[0].alt, 'front corner');
   const pic = await call('/photo/' + second.id);
   assert.equal(pic.headers.get('content-type'), 'image/png');
   assert.deepEqual(new Uint8Array(await pic.arrayBuffer()), png);

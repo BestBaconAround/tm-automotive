@@ -1,7 +1,7 @@
 // Stands in for the server on GitHub Pages. This is a DEMO: anyone can read this file, sign-in protects
 // nothing, and every change stays in the browser that made it.
 import { prototypes } from './prototype.js';
-import { DEFAULTS, Refusal, readSettings, readVehicle } from './rules.js';
+import { DEFAULTS, Refusal, readSettings, readVehicle, words } from './rules.js';
 import { samples } from './samples.js';
 
 const USER = 'admin', PASSWORD = 'admin';
@@ -57,12 +57,13 @@ export async function handle(path, method, body) {
     case 'DELETE vehicles/id': data.vehicles.splice(at, 1); await drop(car.photos); break;
     case 'DELETE samples': data.vehicles = data.vehicles.filter(v => !v.sample); break;
     case 'POST vehicles/id/photos': {
-      const q = url.searchParams, p = { id: crypto.randomUUID(), w: +q.get('w'), h: +q.get('h'), cut: +q.get('cut') };
+      const q = url.searchParams, p = { id: crypto.randomUUID(), w: +q.get('w'), h: +q.get('h'), cut: +q.get('cut'), alt: '' };
       await change(s => s.put(body, p.id));
       car.photos.push(p);
       break;
     }
     case 'POST photos/id/first': car.photos.sort((a, b) => (b.id === id) - (a.id === id)); break;
+    case 'PUT photos/id': car.photos.find(p => p.id === id).alt = words(body.alt, 'Description', 150); break;
     case 'DELETE photos/id': car.photos = car.photos.filter(p => p.id !== id); await drop([{ id }]); break;
     case 'PUT settings': data.settings = readSettings(body); break;
     default: throw new Refusal(404, 'Not found.');

@@ -5,7 +5,7 @@
 <title>Admin | TM Automotive</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
@@ -21,23 +21,23 @@
   </form>
 </main>
 <div id="desk" hidden>
-  <header><b>TM Automotive admin</b><nav><a href="./">View site</a><button id="logout">Sign out</button></nav></header>
+  <header><b>TM Automotive admin</b><nav aria-label="Admin"><a href="./">View site</a><button id="logout">Sign out</button></nav></header>
   <main>
     <p id="lock"></p>
     <section id="list">
-      <div class="top"><h1>Vehicles</h1><button class="main" id="add">Add a vehicle</button></div>
+      <div class="top"><h1 id="top" tabindex="-1">Vehicles</h1><button class="main" id="add">Add a vehicle</button></div>
       <p class="msg" role="status"></p>
-      <div id="rows"></div>
+      <ul id="rows"></ul>
       <button id="clear">Remove all sample vehicles</button>
     </section>
     <section id="edit" hidden>
       <button id="back">Back to vehicles</button>
-      <h1 id="title"></h1>
+      <h1 id="title" tabindex="-1"></h1>
       <form id="vehicle">
-        <label class="wide">Name<input id="name" maxlength="40" required placeholder="F-150"></label>
-        <label>Year<input id="year" type="number" min="1900" max="2100" required></label>
-        <label>Miles<input id="miles" type="number" min="0" max="2000000" required></label>
-        <label>Price in dollars<input id="price" type="number" min="0" max="10000000" required></label>
+        <label class="wide">Name (required)<input id="name" maxlength="40" required placeholder="F-150"></label>
+        <label>Year (required)<input id="year" type="number" min="1900" max="2100" required></label>
+        <label>Miles (required)<input id="miles" type="number" min="0" max="2000000" required></label>
+        <label>Price in dollars (required)<input id="price" type="number" min="0" max="10000000" required></label>
         <label>Type<select id="type"><option>Cars</option><option>SUVs</option><option>Trucks and vans</option></select></label>
         <label>Previous owners<input id="owners" type="number" min="0" max="99"></label>
         <label>Highway mpg<input id="mpg" type="number" min="0" max="999"></label>
@@ -52,16 +52,16 @@
       </form>
       <section id="pictures">
         <h2>Pictures</h2>
-        <p>The first picture is the one that drives in. Pictures with the background removed stand on the stage, and others show in a frame.</p>
+        <p>The first picture is the one that drives in. Pictures with the background removed stand on the stage, and others show in a frame. Describe each one in a few words for people who can't see it, such as "front corner, driver side".</p>
         <label class="main file">Add pictures<input id="files" type="file" accept="image/*" multiple></label>
         <p class="msg" role="status"></p>
-        <div id="photos"></div>
+        <ul id="photos"></ul>
       </section>
     </section>
-    <section id="shop">
-      <h2>Contact details</h2>
+    <section id="shop" aria-labelledby="shop-title">
+      <h2 id="shop-title">Contact details</h2>
       <form id="settings">
-        <label>Phone for texts<input id="phone" type="tel" required maxlength="30"></label>
+        <label>Phone for texts (required)<input id="phone" type="tel" required maxlength="30"></label>
         <label>Hours<input id="hours" maxlength="120"></label>
         <label class="wide">Address<input id="address" maxlength="120"></label>
         <label class="check wide"><input id="live" type="checkbox"> Open the site to the public</label>
