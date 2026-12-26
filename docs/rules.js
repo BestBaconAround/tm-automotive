@@ -1,0 +1,43 @@
+// What a vehicle and the contact details may contain. The server and the browser demo both use this.
+const TYPES = ['Cars', 'SUVs', 'Trucks and vans'];
+const SHAPES = ['coupe', 'sedan', 'wagon', 'suv', 'hatch', 'van', 'pickup', 'open'];
+export const DEFAULTS = { phone: '(555) 555-0142', address: '123 Main Street, Your City', hours: 'Monday to Saturday, 10 AM to 6 PM', live: '0' };
+
+export class Refusal extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+export const whole = (v, label, min, max, optional) => {
+  if (optional && (v === null || v === undefined || v === '')) return null;
+  const n = typeof v === 'string' && v.trim() ? Number(v) : v;
+  if (!Number.isInteger(n) || n < min || n > max) throw new Refusal(400, `${label} must be a whole number from ${min} to ${max}.`);
+  return n;
+};
+const words = (v, label, max, required) => {
+  const s = typeof v === 'string' ? v.trim() : '';
+  if (required && !s) throw new Refusal(400, `${label} is required.`);
+  if (s.length > max) throw new Refusal(400, `${label} can be at most ${max} characters.`);
+  return s;
+};
+const oneOf = (v, label, list) => { if (!list.includes(v)) throw new Refusal(400, `${label} is not one of the choices.`); return v; };
+const color = (v, label) => { if (!/^#[0-9a-f]{6}$/i.test(v)) throw new Refusal(400, `${label} is not a color.`); return v; };
+export const readVehicle = b => ({
+  name: words(b.name, 'Name', 40, true),
+  year: whole(b.year, 'Year', 1900, 2100),
+  miles: whole(b.miles, 'Miles', 0, 2_000_000),
+  price: whole(b.price, 'Price', 0, 10_000_000),
+  type: oneOf(b.type, 'Type', TYPES),
+  shape: oneOf(b.shape, 'Drawing', SHAPES),
+  paint: color(b.paint, 'Paint'),
+  stage: color(b.stage, 'Background'),
+  owners: whole(b.owners, 'Previous owners', 0, 99, true),
+  mpg: whole(b.mpg, 'Highway mpg', 0, 999, true),
+  seats: whole(b.seats, 'Seats', 1, 99, true),
+  notes: words(b.notes, 'Notes', 1000),
+  visible: b.visible ? 1 : 0,
+  sample: 0, // once someone saves it, it is a real vehicle
+});
+export function readSettings(b) {
+  const phone = words(b.phone, 'Phone', 30, true);
+  if (!/^1?\d{10}$/.test(phone.replace(/\D/g, ''))) throw new Refusal(400, 'Phone must be a 10-digit US number.');
+  return { phone, address: words(b.address, 'Address', 120), hours: words(b.hours, 'Hours', 120), live: b.live ? '1' : '0' };
+}

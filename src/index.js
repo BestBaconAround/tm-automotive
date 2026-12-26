@@ -1,8 +1,6 @@
-import { samples } from './samples.js';
+import { DEFAULTS, Refusal, readSettings, readVehicle, whole } from '../docs/rules.js';
+import { samples } from '../docs/samples.js';
 
-const TYPES = ['Cars', 'SUVs', 'Trucks and vans'];
-const SHAPES = ['coupe', 'sedan', 'wagon', 'suv', 'hatch', 'van', 'pickup', 'open'];
-const DEFAULTS = { phone: '(555) 555-0142', address: '123 Main Street, Your City', hours: 'Monday to Saturday, 10 AM to 6 PM', live: '0' };
 const FIELDS = ['name', 'year', 'miles', 'price', 'type', 'shape', 'paint', 'stage', 'owners', 'mpg', 'seats', 'notes', 'visible', 'sample'];
 const SESSION_DAYS = 14;
 const MAX_PHOTO = 1_900_000; // D1 stores at most 2 MB in one row
@@ -11,9 +9,6 @@ const MAX_FAILS = 5;
 const FAIL_WINDOW = 15 * 60_000;
 const MIN_PASSWORD = 12;
 
-class Refusal extends Error {
-  constructor(status, message) { super(message); this.status = status; }
-}
 const json = (data, status = 200, headers = {}) =>
   Response.json(data, { status, headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers } });
 
@@ -60,36 +55,6 @@ async function settings(db) {
 }
 
 /* ---------- checks on what comes in ---------- */
-const whole = (v, label, min, max, optional) => {
-  if (optional && (v === null || v === undefined || v === '')) return null;
-  const n = typeof v === 'string' && v.trim() ? Number(v) : v;
-  if (!Number.isInteger(n) || n < min || n > max) throw new Refusal(400, `${label} must be a whole number from ${min} to ${max}.`);
-  return n;
-};
-const words = (v, label, max, required) => {
-  const s = typeof v === 'string' ? v.trim() : '';
-  if (required && !s) throw new Refusal(400, `${label} is required.`);
-  if (s.length > max) throw new Refusal(400, `${label} can be at most ${max} characters.`);
-  return s;
-};
-const oneOf = (v, label, list) => { if (!list.includes(v)) throw new Refusal(400, `${label} is not one of the choices.`); return v; };
-const color = (v, label) => { if (!/^#[0-9a-f]{6}$/i.test(v)) throw new Refusal(400, `${label} is not a color.`); return v; };
-const readVehicle = b => ({
-  name: words(b.name, 'Name', 40, true),
-  year: whole(b.year, 'Year', 1900, 2100),
-  miles: whole(b.miles, 'Miles', 0, 2_000_000),
-  price: whole(b.price, 'Price', 0, 10_000_000),
-  type: oneOf(b.type, 'Type', TYPES),
-  shape: oneOf(b.shape, 'Drawing', SHAPES),
-  paint: color(b.paint, 'Paint'),
-  stage: color(b.stage, 'Background'),
-  owners: whole(b.owners, 'Previous owners', 0, 99, true),
-  mpg: whole(b.mpg, 'Highway mpg', 0, 999, true),
-  seats: whole(b.seats, 'Seats', 1, 99, true),
-  notes: words(b.notes, 'Notes', 1000),
-  visible: b.visible ? 1 : 0,
-  sample: 0, // once someone saves it, it is a real vehicle
-});
 async function body(request) {
   try {
     const b = await request.json();
@@ -200,9 +165,7 @@ async function admin(request, env, url) {
       await db.prepare('DELETE FROM photos WHERE id = ?').bind(id).run();
       return json({ ok: true });
     case 'PUT settings': {
-      const b = await body(request), phone = words(b.phone, 'Phone', 30, true);
-      if (!/^1?\d{10}$/.test(phone.replace(/\D/g, ''))) throw new Refusal(400, 'Phone must be a 10-digit US number.');
-      const next = { phone, address: words(b.address, 'Address', 120), hours: words(b.hours, 'Hours', 120), live: b.live ? '1' : '0' };
+      const next = readSettings(await body(request));
       await db.batch(Object.entries(next).map(([k, v]) => db.prepare('INSERT INTO settings VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value').bind(k, v)));
       return json({ ok: true });
     }
@@ -231,8 +194,8 @@ async function handle(request, env) {
     if (path === '/') {
       const page = await env.ASSETS.fetch(request), copy = new Response(page.body, page);
       copy.headers.set('cache-control', 'no-store');
-      if (!open) copy.headers.set('x-robots-tag', 'noindex');
-      return copy;
+      // The page asks search engines to stay away. That line comes out once the site is open.
+      return open ? new HTMLRewriter().on('meta[name=robots]', { element: e => { e.remove(); } }).transform(copy) : copy;
     }
   }
   if (path === '/api/login' && request.method === 'POST') return login(request, env, url);

@@ -1,4 +1,5 @@
-import { draw } from '/draw.js';
+import { api, DEMO, photoUrl } from './api.js';
+import { draw } from './draw.js';
 
 const $ = i => document.getElementById(i);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,7 +21,7 @@ desert:()=>`<svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice"><de
 /* A cut-out stands on the stage. Any other photo is shown as a framed print. */
 const photo = (v, n) => {
   const p = v.photos[n];
-  return `<img src="/photo/${p.id}" width="${p.w}" height="${p.h}" class="${p.cut ? 'cut' : 'print'}" alt="${esc(v.name)}, picture ${n + 1}">`;
+  return `<img src="${photoUrl(p.id)}" width="${p.w}" height="${p.h}" class="${p.cut ? 'cut' : 'print'}" alt="${esc(v.name)}, picture ${n + 1}">`;
 };
 const small = v => (v.photos.length ? photo(v, 0) : draw(v));
 const onStage = v => {
@@ -57,7 +58,7 @@ function lineup() {
     `<button data-n="${n}" style="--b:${c.stage}"><span class="big">${esc(c.name)}</span><span>${c.year}, ${miles(c)}</span><strong>${usd(c.price)}</strong>${small(c)}</button>`).join('');
 }
 
-const angles = (v, tag) => v.photos.map((p, n) => `<button ${tag} data-v="${n}" aria-pressed="${n === st.view}" aria-label="Picture ${n + 1}"><img src="/photo/${p.id}" alt=""></button>`).join('');
+const angles = (v, tag) => v.photos.map((p, n) => `<button ${tag} data-v="${n}" aria-pressed="${n === st.view}" aria-label="Picture ${n + 1}"><img src="${photoUrl(p.id)}" alt=""></button>`).join('');
 
 function render(dir) {
   const v = cur(), stage = $('stage'), studio = st.scene === 'studio';
@@ -143,10 +144,8 @@ $('copy').onclick = async () => {
 
 /* ---------- start ---------- */
 try {
-  const r = await fetch('/api/site');
-  if (r.status === 401) location.href = '/admin';
-  if (!r.ok) throw new Error(r.status);
-  const data = await r.json();
+  const data = await api('site');
+  $('proto').hidden = !DEMO;
   CARS = data.vehicles;
   shop = data.settings;
   for (const k of ['address', 'phone', 'hours']) $(k).textContent = shop[k];
@@ -160,6 +159,7 @@ try {
     render(1);
   } else $('empty').textContent = `No vehicles on the lot right now. Text ${shop.phone} to ask what's coming in.`;
 } catch (e) {
+  if (e.status === 401) location.href = 'admin';
   console.error(e);
   $('empty').textContent = 'The lot could not be loaded. Please refresh the page.';
 }

@@ -1,4 +1,5 @@
-import { draw, NAMES } from '/draw.js';
+import { api as call, DEMO, photoUrl } from './api.js';
+import { draw, NAMES } from './draw.js';
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -7,14 +8,11 @@ const BLANK = { name: '', year: new Date().getFullYear() - 5, miles: '', price: 
 let cars = [], open = null; // open: the id being edited, or null for a new vehicle
 
 const say = (box, text, bad) => { const p = box.querySelector('.msg'); p.textContent = text; p.classList.toggle('bad', !!bad); };
-async function api(path, method = 'GET', body, raw) {
-  let r;
-  try { r = await fetch('/api/' + path, { method, body: raw ? body : body && JSON.stringify(body) }); }
-  catch { throw new Error('No connection. Check your internet and try again.'); }
-  const data = await r.json().catch(() => ({}));
-  if (r.status === 401 && path !== 'login') { show(false); throw new Error('Please sign in again.'); }
-  if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
-  return data;
+async function api(...request) {
+  try { return await call(...request); } catch (e) {
+    if (e.status === 401 && request[0] !== 'login') { show(false); throw new Error('Please sign in again.'); }
+    throw e;
+  }
 }
 /** Runs one action with its button off, and shows any problem in the given section. */
 async function act(box, button, f) {
@@ -42,9 +40,9 @@ async function load() {
   cars = data.vehicles;
   for (const k of ['phone', 'hours', 'address']) $(k).value = data.settings[k];
   $('live').checked = data.settings.live === '1';
-  $('lock').textContent = $('live').checked ? 'The site is open to anyone with the address.' : 'The site is locked. Only someone signed in here can see it.';
+  $('lock').textContent = DEMO ? 'This is a demo. Your changes are saved only in this browser, so nobody else sees them.' : $('live').checked ? 'The site is open to anyone with the address.' : 'The site is locked. Only someone signed in here can see it.';
   $('clear').hidden = !cars.some(c => c.sample);
-  $('rows').innerHTML = cars.map(c => `<div class="item" data-id="${c.id}"><div class="pic" style="background:${c.stage}">${c.photos.length ? `<img src="/photo/${c.photos[0].id}" alt="">` : draw(c)}</div>
+  $('rows').innerHTML = cars.map(c => `<div class="item" data-id="${c.id}"><div class="pic" style="background:${c.stage}">${c.photos.length ? `<img src="${photoUrl(c.photos[0].id)}" alt="">` : draw(c)}</div>
 <div><b>${c.year} ${esc(c.name)}</b><br>$${c.price.toLocaleString('en-US')}, ${c.miles.toLocaleString('en-US')} miles${c.sample ? '<br>Sample' : ''}${c.visible ? '' : '<br>Hidden from the site'}</div>
 <div class="acts"><button data-do="edit">Edit</button><button data-do="delete">Delete</button></div></div>`).join('') || '<p>No vehicles yet.</p>';
   show(true);
@@ -71,7 +69,7 @@ function edit(id) {
   scrollTo(0, 0);
 }
 const pictures = c => {
-  $('photos').innerHTML = c.photos.map((p, n) => `<figure data-id="${p.id}"><img src="/photo/${p.id}" alt="Picture ${n + 1}"><div class="acts">${n ? '<button data-do="first">Make first</button>' : ''}<button data-do="delete">Delete</button></div></figure>`).join('');
+  $('photos').innerHTML = c.photos.map((p, n) => `<figure data-id="${p.id}"><img src="${photoUrl(p.id)}" alt="Picture ${n + 1}"><div class="acts">${n ? '<button data-do="first">Make first</button>' : ''}<button data-do="delete">Delete</button></div></figure>`).join('');
 };
 function close() {
   $('edit').hidden = true;
@@ -144,7 +142,7 @@ $('files').onchange = async e => {
     say($('pictures'), `Adding picture ${n + 1} of ${files.length}`);
     try {
       const { blob, w, h, cut } = await shrink(f);
-      await api(`admin/vehicles/${id}/photos?w=${w}&h=${h}&cut=${cut}`, 'POST', blob, true);
+      await api(`admin/vehicles/${id}/photos?w=${w}&h=${h}&cut=${cut}`, 'POST', blob);
     } catch (err) { problems.push(err.message); }
   }
   $('files').disabled = false;
@@ -157,7 +155,7 @@ $('files').onchange = async e => {
 $('photos').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
-  const pic = 'admin/photos/' + b.closest('figure').dataset.id;
+  const pic = 'admin/photos/' + encodeURIComponent(b.closest('figure').dataset.id);
   if (b.dataset.do === 'delete' && !sure(b, 'Delete picture?')) return;
   act($('pictures'), b, async () => {
     await (b.dataset.do === 'delete' ? api(pic, 'DELETE') : api(pic + '/first', 'POST'));
@@ -176,4 +174,6 @@ $('settings').onsubmit = e => {
 };
 
 $('shape').innerHTML = Object.entries(NAMES).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+$('demo').hidden = !DEMO;
+$('live').closest('label').hidden = DEMO;
 load().catch(e => { if ($('signin').hidden) { show(false); say($('login'), e.message, true); } });

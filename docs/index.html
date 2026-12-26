@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <title>TM Automotive</title>
 <meta name="description" content="Used cars at fixed prices. Text to book an appointment.">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<p id="proto" hidden>Prototype. These vehicles and contact details are made up.</p>
 <main id="site" hidden>
 <section id="stage" data-scene="studio" aria-label="Featured car">
   <div id="sky" aria-hidden="true"></div><div id="floor" aria-hidden="true"><i></i></div>
@@ -35,6 +37,6 @@
 </main>
 <p id="empty" role="status">Loading the lot…</p>
 <footer><div class="in"><img src="tm-logo.webp" alt="TM Automotive" width="170" height="120"><p>TM Automotive<br><span id="address"></span><br>Text <span id="phone"></span><br><span id="hours"></span></p></div></footer>
-<script type="module" src="/app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

@@ -2,13 +2,16 @@
 
 The dealership website, with a private page at `/admin` for managing the vehicles.
 
-It runs on Cloudflare Workers. The pages are in `public/`, the sign-in and vehicle storage are in `src/index.js`, and the data lives in a Cloudflare D1 database that is created and filled with ten made-up vehicles the first time the site runs.
+The pages are in `docs/`. They run in two places:
 
-## The site is locked by default
+- **GitHub Pages: the prototype.** There is no server, so `/admin` is a demo. The sign-in is `admin` / `admin`, it protects nothing, and every change stays in the browser that made it. Do not type a real password there.
+- **Cloudflare Workers: the real thing, for later.** `src/index.js` adds a real sign-in and a shared database, so changes show up for everyone. The whole site is locked until the admin ticks **Open the site to the public**.
 
-Nobody can see anything without signing in at `/admin`. To open it, sign in and tick **Open the site to the public** under Contact details.
+## Turn on GitHub Pages
 
-## Run it on your computer
+In **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/docs`. The site appears at https://bestbaconaround.github.io/tm-automotive/ with the admin page at `/admin`.
+
+## Run the full version on your computer
 
 You need Node.js 22 or newer.
 
@@ -18,7 +21,7 @@ You need Node.js 22 or newer.
 
 The username is `admin`. Vehicles added here stay on your computer.
 
-## Put it online
+## Put the full version online
 
 1. Create a free account at https://dash.cloudflare.com
 2. Go to **Workers & Pages**, create an application, and connect this GitHub repository. The deploy command is `npx wrangler deploy`.

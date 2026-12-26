@@ -108,3 +108,4 @@ h1{top:92px;font-size:min(43vw,250px,calc(190vw/var(--n,5)))}
 #notes{margin-top:18px;white-space:pre-line}
 #empty{padding:12vh 5vw;text-align:center}
 [hidden]{display:none!important}
+#proto{padding:8px 16px;text-align:center;font-size:14px;background:#17130f;color:#fff}
