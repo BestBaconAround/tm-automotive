@@ -1,6 +1,6 @@
-import { api, DEMO, photoUrl } from './api.js';
-import { draw } from './draw.js';
-import { frontCar, pays } from './rules.js';
+import { api, DEMO, photoUrl } from './api.js?v=4';
+import { draw } from './draw.js?v=4';
+import { frontCar, pays } from './rules.js?v=4';
 
 const $ = i => document.getElementById(i);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');

@@ -5,13 +5,15 @@ The dealership website, with a private page at `/admin` for managing the vehicle
 The pages are in `docs/`. They run in two places:
 
 - **GitHub Pages: the prototype.** There is no server, so `/admin` is a demo. The sign-in is `admin` / `admin`, it protects nothing, and every change stays in the browser that made it. Do not type a real password there.
-- **Cloudflare Workers: the real thing, for later.** `src/index.js` adds a real sign-in and a shared database, so changes show up for everyone. The whole site is locked until the admin ticks **Open the site to the public**.
+- **Cloudflare Workers: the real thing, for later.** `src/index.js` adds a real sign-in and a shared database, so changes show up for everyone. The home page, vehicles and pictures are locked until the admin ticks **Open the site to the public**. The sign-in page and the policies can always be seen. The files listed in `docs/.assetsignore` are for the prototype only and are never sent to Cloudflare.
 
 ## Turn on GitHub Pages
 
 In **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/docs`. The site appears at https://bestbaconaround.github.io/tm-automotive/ with the admin page at `/admin`.
 
-GitHub lets browsers keep files for 10 minutes. After changing a style or script, raise the `?v=` number on its links in `docs/*.html`, so nobody sees a new page with old styles.
+GitHub lets browsers keep files for 10 minutes. After changing any style or script, raise the `?v=` number everywhere it appears in `docs/*.html` and `docs/*.js`, so nobody gets a mix of old and new files. All of them must have the same number, and `npm test` checks that. To go from 4 to 5:
+
+`sed -i 's/?v=4\b/?v=5/g' docs/*.html docs/*.js`
 
 ## Run the full version on your computer
 
@@ -35,7 +37,8 @@ After that, each push to `main` updates the site. Changing `ADMIN_PASSWORD` sign
 
 - Fill in the highlighted parts of `docs/privacy.html` and `docs/terms.html`, update the hosting section, and have a lawyer review both.
 - If you add analytics or ads, turn the notice in `docs/cookies.js` into a real choice made before they load.
-- Delete `docs/prototype.js` and `docs/prototype-photos/`.
+- Delete `docs/prototype.js` and `docs/prototype-photos/`. In `docs/demo.js`, also remove the line that imports `prototype.js` and the `...structuredClone(prototypes), ` that uses it, or the GitHub Pages demo stops working.
+- Decide on the 3D showroom. To drop it, delete `docs/showroom-test.html`, `docs/showroom.js` and `docs/showroom.css`, and its section in `docs/privacy.html`. To keep it, first take the F-150 out of the Spline scene, publish the scene again, take the showroom files out of `docs/.assetsignore`, and allow Spline's addresses in `docs/_headers`.
 
 ## The front and center car
 
@@ -45,4 +48,4 @@ To put a vehicle on sale, edit it and fill in its sale price. Empty the field to
 
 ## Tests
 
-`npm test` starts a temporary copy of the site and checks the lock, sign-in, vehicles, pictures, sale prices, the front car and settings.
+`npm test` starts a temporary copy of the site and checks the lock, file versions, sign-in, vehicles, pictures, sale prices, the front car and settings.

@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { frontCar } from '../docs/rules.js';
@@ -33,6 +33,22 @@ test('a visitor who is not signed in sees nothing', async () => {
   assert.equal((await call('/api/site')).status, 401);
   assert.equal((await call('/api/admin/all')).status, 401);
   assert.equal((await call('/api/admin/vehicles', 'POST', car)).status, 401);
+});
+test('prototype files are never sent to the real site', async () => {
+  for (const p of ['demo.js', 'prototype.js', 'samples.js', 'showroom.js', 'showroom.css', 'showroom-test', 'showroom-test.html', 'prototype-photos/f150-1.webp', 'prototype-photos/gti-1.webp']) {
+    assert.equal((await call('/' + p)).status, 404, p);
+  }
+  for (const p of ['admin', 'privacy', 'terms', 'app.js', 'rules.js']) assert.equal((await call('/' + p)).status, 200, p);
+});
+test('every style and script link carries the same version', () => {
+  const docs = new URL('../docs/', import.meta.url), versions = new Set();
+  for (const f of readdirSync(docs).filter(f => /\.(html|js)$/.test(f))) {
+    for (const [link, v] of readFileSync(new URL(f, docs), 'utf8').matchAll(/(?:(?:href|src)="|(?:from |import\()'\.\/)[\w-]+\.(?:css|js)(?:\?v=(\d+))?["']/g)) {
+      assert.ok(v, `${f} has no version on ${link}`);
+      versions.add(v);
+    }
+  }
+  assert.equal(versions.size, 1, `found versions ${[...versions]}`);
 });
 test('sign-in refuses wrong details and other sites', async () => {
   assert.equal((await call('/api/login', 'POST', { user: 'admin', password: 'admin' })).status, 401);

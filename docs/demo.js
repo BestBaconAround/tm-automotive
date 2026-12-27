@@ -1,8 +1,8 @@
 // Stands in for the server on GitHub Pages. This is a DEMO: anyone can read this file, sign-in protects
 // nothing, and every change stays in the browser that made it.
-import { prototypes } from './prototype.js';
-import { DEFAULTS, Refusal, readFront, readSettings, readVehicle, words } from './rules.js';
-import { samples } from './samples.js';
+import { prototypes } from './prototype.js?v=4';
+import { DEFAULTS, Refusal, readFront, readSettings, readVehicle, words } from './rules.js?v=4';
+import { samples } from './samples.js?v=4';
 
 const USER = 'admin', PASSWORD = 'admin';
 const urls = new Map();
