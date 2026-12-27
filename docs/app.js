@@ -118,6 +118,7 @@ function face(n, box) {
 /* ---------- text to book ---------- */
 function compose() {
   const v = cur(), who = $('who').value.trim(), day = $('day').value, time = $('time').value;
+  $('day-box').classList.toggle('empty', !day);
   let when = '';
   if (day) {
     const [y, m, d] = day.split('-').map(Number);

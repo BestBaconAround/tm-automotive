@@ -88,7 +88,18 @@ form{display:grid;gap:14px;align-content:start}
 .field{display:grid;gap:5px;align-content:start}form label{font-weight:600}
 .bad{color:light-dark(#b3261e,#ff9c92);font-weight:600}.bad:empty{display:none}[aria-invalid=true]{border-color:light-dark(#b3261e,#ff9c92)!important}
 #fine{font-size:14px}#fine a{color:inherit}
-form input,form textarea{width:100%;min-height:48px;padding:11px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-weight:400}
+form input,form textarea{width:100%;min-height:52px;padding:11px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-weight:400}
+/* iPhones size their own date and list boxes, ignoring these widths and heights. So lists are drawn here,
+   and the date sits inside a box of ours that it cannot push out of shape. */
+select{-webkit-appearance:none;appearance:none;height:52px;padding-right:38px;background-image:linear-gradient(45deg,#0000 50%,currentColor 50%),linear-gradient(-45deg,#0000 50%,currentColor 50%);background-position:right 19px center,right 13px center;background-size:6px 6px;background-repeat:no-repeat}
+form .box{position:relative;display:flex;height:52px;padding:0 14px;overflow:hidden;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+form .box input{-webkit-appearance:none;appearance:none;flex:1;width:100%;min-height:0;height:100%;margin:0;padding:0;border:0;border-radius:0;outline:0;box-shadow:none;background:none}
+.box input::-webkit-date-and-time-value{text-align:left}
+.box:has(:focus-visible){outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px #17130f}
+.box:has([aria-invalid=true]){border-color:light-dark(#b3261e,#ff9c92)}
+/* an empty date is blank on iPhones; other browsers show their own hint */
+.hint{display:none;position:absolute;inset:0 14px;align-items:center;pointer-events:none}
+@supports(-webkit-touch-callout:none){.empty .hint{display:flex}}
 #form{align-content:start}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}form select{width:100%;font-weight:400}#ml{font-weight:600;margin-bottom:5px}
 #text{background:#3e75b5;color:#fff;border-radius:18px 18px 4px 18px;padding:14px 18px;overflow-wrap:anywhere}
 form .cta{background:#3e75b5}
@@ -133,3 +144,4 @@ footer nav a,footer nav button{padding:10px 12px;min-height:44px;border:0;backgr
 
 .plain{background:#3e75b5;color:#fff}.plain .logo{display:block;color:#fff}
 @media(max-width:760px){footer nav{margin-left:-12px}}
+@media(max-width:360px){.two{grid-template-columns:minmax(0,1fr)}}

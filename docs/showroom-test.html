@@ -38,7 +38,7 @@
   <form id="form" novalidate>
     <div class="field"><label for="who">Your name (required)</label><input id="who" autocomplete="name" maxlength="60" required aria-describedby="who-bad"><p class="bad" id="who-bad"></p></div>
     <div class="two">
-      <div class="field"><label for="day">Day (required)</label><input id="day" type="date" required aria-describedby="day-bad"><p class="bad" id="day-bad"></p></div>
+      <div class="field"><label for="day">Day (required)</label><span class="box empty" id="day-box"><input id="day" type="date" required aria-describedby="day-bad"><span class="hint" aria-hidden="true">Pick a day</span></span><p class="bad" id="day-bad"></p></div>
       <div class="field"><label for="time">Time</label><select id="time"><option value="">Any time</option><option>10 AM</option><option>12 PM</option><option>2 PM</option><option>4 PM</option></select></div>
     </div>
     <div><p id="ml">Your text will say</p><p id="text"></p></div>
