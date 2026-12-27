@@ -6,9 +6,9 @@
 <meta name="description" content="Used cars at fixed prices. Text to book an appointment.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="fonts.css?v=4">
-<link rel="stylesheet" href="style.css?v=4">
-<link rel="stylesheet" href="showroom.css?v=4">
+<link rel="stylesheet" href="fonts.css?v=5">
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="showroom.css?v=5">
 </head>
 <body>
 <a class="skip" href="#name">Skip to the vehicles</a>
@@ -29,7 +29,7 @@
   <div><p style="font-size:14px;margin-bottom:6px" id="full"></p><p class="big" id="price"></p><p id="say"></p></div>
   <div id="facts"><div><span>Year</span><b class="big" id="yr"></b></div><div><span>Miles</span><b class="big" id="mi"></b></div></div>
   <fieldset id="scenes"><legend>Scene</legend><div class="row"></div></fieldset>
-  <div id="acts"><a class="cta" href="#quote" id="go"></a><a class="pill" id="ask"></a><p id="asked" role="status"></p><button class="pill" type="button" id="show3d" hidden>View in 3D showroom</button></div>
+  <div id="acts"><a class="cta" href="#quote" id="go"></a><a class="btn" id="ask"></a><p id="asked" role="status"></p><button class="btn" type="button" id="show3d" hidden>View in 3D showroom</button></div>
 </div></section>
 <section class="band" id="detail"><div class="in"><div><div id="zoom"></div><div id="closes" class="row" role="group" aria-label="Choose a close-up picture" hidden></div></div><div><h2 id="dh"></h2><dl id="specs"></dl><p id="notes"></p><p style="margin-top:12px;font-size:14px" id="dnote"></p></div></div></section>
 <section class="band" id="lineup"><div class="in"><h2>On the lot now</h2><div id="tools"><div class="row" id="types" role="group" aria-label="Filter by type"></div><label>Sort<select id="sort"><option value="">Newest here</option><option value="price">Lowest price</option><option value="miles">Fewest miles</option><option value="year">Newest year</option></select></label></div><p class="vh" id="count" role="status"></p><ul id="cards"></ul></div></section>
@@ -43,7 +43,7 @@
     </div>
     <div><p id="ml">Your text will say</p><p id="text"></p></div>
     <p id="fine">This opens your own messaging app, and nothing is sent until you press send there. Message and data rates may apply. See the <a href="privacy.html">privacy policy</a>.</p>
-    <a class="cta" id="sms" href="#form"></a><button class="pill" type="button" id="copy">Copy the message</button><p id="done" role="status"></p>
+    <a class="cta" id="sms" href="#form"></a><button class="btn" type="button" id="copy">Copy the message</button><p id="done" role="status"></p>
   </form>
 </div></section>
 </main>
@@ -52,10 +52,10 @@
 <dialog id="room" aria-label="3D showroom">
   <div id="room-view"></div>
   <p id="room-say" role="status"></p>
-  <button class="pill" type="button" id="room-close">Back to the site</button>
+  <button class="btn" type="button" id="room-close">Back to the site</button>
 </dialog>
-<script type="module" src="cookies.js?v=4"></script>
-<script type="module" src="app.js?v=4"></script>
-<script type="module" src="showroom.js?v=4"></script>
+<script type="module" src="cookies.js?v=5"></script>
+<script type="module" src="app.js?v=5"></script>
+<script type="module" src="showroom.js?v=5"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
-import { api, DEMO, photoUrl } from './api.js?v=4';
-import { draw } from './draw.js?v=4';
-import { frontCar, pays } from './rules.js?v=4';
+import { api, DEMO, photoUrl } from './api.js?v=5';
+import { draw } from './draw.js?v=5';
+import { frontCar, pays } from './rules.js?v=5';
 
 const $ = i => document.getElementById(i);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -58,10 +58,10 @@ function lineup() {
   const list = CARS.map((c, n) => [c, n]).filter(([c]) => !st.type || c.type === st.type), k = st.sort;
   if (k) { const by = v => (k === 'price' ? pays(v) : v[k]); list.sort(([a], [b]) => (by(a) - by(b)) * (k === 'year' ? -1 : 1)); }
   $('types').innerHTML = ['', ...new Set(CARS.map(c => c.type))].map(t =>
-    `<button class="pill" data-t="${esc(t)}" aria-pressed="${st.type === t}">${esc(t) || 'All'} (${CARS.filter(c => !t || c.type === t).length})</button>`).join('');
+    `<button data-t="${esc(t)}" aria-pressed="${st.type === t}">${esc(t) || 'All'} (${CARS.filter(c => !t || c.type === t).length})</button>`).join('');
   $('count').textContent = `${list.length} vehicles shown`;
   $('cards').innerHTML = list.map(([c, n]) =>
-    `<li><button data-n="${n}" style="--b:${c.stage}"><span class="big">${esc(c.name)}</span><span>${c.year}, ${miles(c)}</span><strong>${priceTag(c)}${onSale(c) ? ' <span class="tag">Sale</span>' : ''}</strong><span aria-hidden="true">${small(c)}</span></button></li>`).join('');
+    `<li><button data-n="${n}"><span class="big">${esc(c.name)}</span><span>${c.year}, ${miles(c)}</span><strong>${priceTag(c)}${onSale(c) ? ' <span class="tag">Sale</span>' : ''}</strong><span class="pic" aria-hidden="true">${small(c)}</span></button></li>`).join('');
 }
 
 const angles = v => v.photos.map((p, n) => `<button data-v="${n}" aria-pressed="${n === st.view}" aria-label="${esc(p.alt || `Picture ${n + 1}`)}"><img src="${photoUrl(p.id)}" alt=""></button>`).join('');
@@ -82,13 +82,12 @@ function render(dir) {
   $('ask').textContent = 'Ask a question';
   $('ask').href = smsLink(question());
   $('asked').textContent = '';
-  $('scenes').querySelector('.row').innerHTML = Object.entries(SCENE).map(([k, t]) => `<button type="button" class="pill" data-k="${k}" aria-pressed="${k === st.scene}">${t}</button>`).join('');
+  $('scenes').querySelector('.row').innerHTML = Object.entries(SCENE).map(([k, t]) => `<button type="button" class="btn" data-k="${k}" aria-pressed="${k === st.scene}">${t}</button>`).join('');
   $('angles').hidden = $('closes').hidden = v.photos.length < 2;
   $('angles').innerHTML = angles(v);
-  $('closes').innerHTML = v.photos.map((p, n) => `<button class="pill" data-v="${n}" aria-pressed="${n === st.view}" aria-label="${n + 1}, ${esc(p.alt || 'picture')}">${n + 1}</button>`).join('');
-  $('detail').style.setProperty('--b', v.stage);
+  $('closes').innerHTML = angles(v);
   $('zoom').innerHTML = v.photos.length ? photo(v, st.view) : draw(v, '590 60 400 300');
-  $('dh').textContent = `${v.name} up close`;
+  $('dh').textContent = `About this ${v.name}`;
   $('specs').innerHTML = [['Previous owners', v.owners], ['Highway mpg', v.mpg], ['Seats', v.seats]]
     .filter(([, n]) => n !== null).map(([k, n]) => `<div><dt>${k}</dt><dd>${n}</dd></div>`).join('');
   $('notes').textContent = v.notes;

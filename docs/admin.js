@@ -1,6 +1,6 @@
-import { api as call, DEMO, photoUrl } from './api.js?v=4';
-import { draw, NAMES } from './draw.js?v=4';
-import { frontCar, pays } from './rules.js?v=4';
+import { api as call, DEMO, photoUrl } from './api.js?v=5';
+import { draw, NAMES } from './draw.js?v=5';
+import { frontCar, pays } from './rules.js?v=5';
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
