@@ -38,7 +38,8 @@ Show the used vehicles on the TM Automotive lot with their real pictures, year, 
 - Plain HTML, CSS and JavaScript, with no framework or build step.
 - On GitHub Pages, `/admin` is a demo: its sign-in protects nothing and changes stay in one browser.
 - A vehicle without pictures is shown as a drawing.
-- The admin chooses which vehicle is shown first, and can set a sale price.
+- The admin chooses which vehicle is shown first, can set a sale price, and picks the weekdays visitors can book.
+- A shopper can also ask a question by text without booking.
 - The site has no place for inspection results yet.
 - Prototype only for now; it is not for the public and asks search engines not to list it.
 - The vehicle stage is approved and saved as the `version-2` branch. Do not redesign it, and never push to that branch.

@@ -39,11 +39,13 @@ function show(signedIn) {
   $('desk').hidden = !signedIn;
   if (!signedIn) $('user').focus();
 }
+const days = () => [...$('days').querySelectorAll('input')];
 async function load() {
   const data = await api('admin/all');
   cars = data.vehicles;
   for (const k of ['phone', 'hours', 'address']) $(k).value = data.settings[k];
   $('live').checked = data.settings.live === '1';
+  for (const box of days()) box.checked = data.settings.days.includes(box.value);
   $('lock').textContent = DEMO ? 'This is a demo. Your changes are saved only in this browser, so nobody else sees them.' : $('live').checked ? 'The site is open to anyone with the address.' : 'The site is locked. Only someone signed in here can see it.';
   front(data.settings.front);
   $('clear').hidden = !cars.some(c => c.sample);
@@ -205,7 +207,7 @@ $('front-form').onsubmit = e => {
 $('settings').onsubmit = e => {
   e.preventDefault();
   act($('settings'), e.submitter, async () => {
-    await api('admin/settings', 'PUT', { phone: $('phone').value, hours: $('hours').value, address: $('address').value, live: $('live').checked });
+    await api('admin/settings', 'PUT', { phone: $('phone').value, hours: $('hours').value, address: $('address').value, days: days().filter(b => b.checked).map(b => b.value).join(''), live: $('live').checked });
     await load();
     say($('settings'), 'Saved.');
   });

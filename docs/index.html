@@ -16,7 +16,7 @@
 <main id="site" hidden>
 <section id="stage" data-scene="studio" aria-label="Featured vehicle">
   <div id="sky" aria-hidden="true"></div><div id="floor" aria-hidden="true"><i></i></div>
-  <header><span class="logo" role="img" aria-label="TM Automotive"></span><nav aria-label="Main"><a href="#lineup">Cars</a><a href="#detail">Details</a><a href="#quote">Book</a></nav></header>
+  <header><span class="logo" role="img" aria-label="TM Automotive"></span><nav aria-label="Main"><a href="#detail">Details</a><a href="#lineup">Cars</a><a href="#quote">Book</a></nav></header>
   <h1 id="name" tabindex="-1"></h1>
   <p class="vh" id="now" role="status"></p>
   <div id="lot"></div>
@@ -28,10 +28,10 @@
   <div><p style="font-size:14px;margin-bottom:6px" id="full"></p><p class="big" id="price"></p><p id="say"></p></div>
   <div id="facts"><div><span>Year</span><b class="big" id="yr"></b></div><div><span>Miles</span><b class="big" id="mi"></b></div></div>
   <fieldset id="scenes"><legend>Scene</legend><div class="row"></div></fieldset>
-  <a class="cta" href="#quote" id="go"></a>
+  <div id="acts"><a class="cta" href="#quote" id="go"></a><a class="pill" id="ask"></a><p id="asked" role="status"></p></div>
 </div></section>
-<section class="band" id="lineup"><div class="in"><h2>On the lot now</h2><div id="tools"><div class="row" id="types" role="group" aria-label="Filter by type"></div><label>Sort<select id="sort"><option value="">Newest here</option><option value="price">Lowest price</option><option value="miles">Fewest miles</option><option value="year">Newest year</option></select></label></div><p class="vh" id="count" role="status"></p><ul id="cards"></ul></div></section>
 <section class="band" id="detail"><div class="in"><div><div id="zoom"></div><div id="closes" class="row" role="group" aria-label="Choose a close-up picture" hidden></div></div><div><h2 id="dh"></h2><dl id="specs"></dl><p id="notes"></p><p style="margin-top:12px;font-size:14px" id="dnote"></p></div></div></section>
+<section class="band" id="lineup"><div class="in"><h2>On the lot now</h2><div id="tools"><div class="row" id="types" role="group" aria-label="Filter by type"></div><label>Sort<select id="sort"><option value="">Newest here</option><option value="price">Lowest price</option><option value="miles">Fewest miles</option><option value="year">Newest year</option></select></label></div><p class="vh" id="count" role="status"></p><ul id="cards"></ul></div></section>
 <section class="band" id="quote"><div class="in">
   <div><h2>Text to book an appointment</h2><p id="sum"></p><div id="mini"></div></div>
   <form id="form" novalidate>
@@ -47,7 +47,7 @@
 </div></section>
 </main>
 <p id="empty" role="status">Loading the lot…</p>
-<footer><div class="in"><img src="tm-logo.webp" alt="TM Automotive" width="170" height="120"><p>TM Automotive<br><span id="address"></span><br>Text <span id="phone"></span><br><span id="hours"></span></p><nav aria-label="Policies"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of service</a><button type="button" id="cookies-open">Cookie notice</button></nav></div></footer>
+<footer><div class="in"><img src="tm-logo.webp" alt="TM Automotive" width="170" height="120"><p>TM Automotive<br><span id="address"></span><br>Text <a id="phone"></a><br><span id="hours"></span></p><nav aria-label="Policies"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of service</a><button type="button" id="cookies-open">Cookie notice</button></nav></div></footer>
 <script type="module" src="cookies.js"></script>
 <script type="module" src="app.js"></script>
 </body>

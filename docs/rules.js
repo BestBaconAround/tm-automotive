@@ -1,7 +1,7 @@
 // What a vehicle and the contact details may contain. The server and the browser demo both use this.
 const TYPES = ['Cars', 'SUVs', 'Trucks and vans'];
 const SHAPES = ['coupe', 'sedan', 'wagon', 'suv', 'hatch', 'van', 'pickup', 'open'];
-export const DEFAULTS = { phone: '(555) 555-0142', address: '123 Main Street, Your City', hours: 'Monday to Saturday, 10 AM to 6 PM', live: '0', front: 'newest' };
+export const DEFAULTS = { phone: '(555) 555-0142', address: '123 Main Street, Your City', hours: 'Monday to Saturday, 10 AM to 6 PM', days: '123456', live: '0', front: 'newest' };
 
 export class Refusal extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -42,10 +42,16 @@ export const readVehicle = b => ({
   visible: b.visible ? 1 : 0,
   sample: 0, // once someone saves it, it is a real vehicle
 });
+/** The weekdays the dealership is open, as digits from 0 for Sunday to 6 for Saturday. */
+function readDays(days = DEFAULTS.days) {
+  if (typeof days !== 'string' || !/^0?1?2?3?4?5?6?$/.test(days)) throw new Refusal(400, 'Open days are not valid.');
+  if (!days) throw new Refusal(400, 'Pick at least one day you are open.');
+  return days;
+}
 export function readSettings(b) {
   const phone = words(b.phone, 'Phone', 30, true);
   if (!/^1?\d{10}$/.test(phone.replace(/\D/g, ''))) throw new Refusal(400, 'Phone must be a 10-digit US number.');
-  return { phone, address: words(b.address, 'Address', 120), hours: words(b.hours, 'Hours', 120), live: b.live ? '1' : '0' };
+  return { phone, address: words(b.address, 'Address', 120), hours: words(b.hours, 'Hours', 120), days: readDays(b.days), live: b.live ? '1' : '0' };
 }
 
 /* ---------- the front and center car ---------- */

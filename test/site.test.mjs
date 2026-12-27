@@ -102,6 +102,10 @@ test('the front car is sensible in every case', () => {
 test('the site opens to the public only when the admin says so', async () => {
   const s = { phone: '(555) 555-0142', address: 'A', hours: 'B' };
   assert.equal((await call('/api/admin/settings', 'PUT', { ...s, phone: '12' })).status, 400);
+  assert.equal((await call('/api/admin/settings', 'PUT', { ...s, days: '' })).status, 400, 'closed every day');
+  assert.equal((await call('/api/admin/settings', 'PUT', { ...s, days: '7' })).status, 400);
+  assert.equal((await call('/api/admin/settings', 'PUT', { ...s, days: '06' })).status, 200);
+  assert.equal((await (await call('/api/site')).json()).settings.days, '06');
   assert.equal((await call('/api/admin/settings', 'PUT', { ...s, live: true })).status, 200);
   assert.equal((await call('/api/site', 'GET', undefined, { cookie: '' })).status, 200);
   await call('/api/admin/settings', 'PUT', { ...s, live: false });

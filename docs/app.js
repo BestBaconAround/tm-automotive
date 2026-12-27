@@ -79,6 +79,9 @@ function render(dir) {
   $('mi').textContent = v.miles.toLocaleString('en-US');
   $('say').textContent = $('dnote').textContent = v.sample ? 'Sample vehicle, not for sale' : '';
   $('go').textContent = 'Text to book';
+  $('ask').textContent = 'Ask a question';
+  $('ask').href = smsLink(question());
+  $('asked').textContent = '';
   $('scenes').querySelector('.row').innerHTML = Object.entries(SCENE).map(([k, t]) => `<button type="button" class="pill" data-k="${k}" aria-pressed="${k === st.scene}">${t}</button>`).join('');
   $('angles').hidden = $('closes').hidden = v.photos.length < 2;
   $('angles').innerHTML = angles(v);
@@ -124,8 +127,10 @@ function compose() {
   const text = `Hi TM Automotive${who ? ', this is ' + who : ''}. I'd like to book an appointment to see the ${v.year} ${v.name} at ${usd(pays(v))}${when}.`;
   $('text').textContent = text;
   $('sms').textContent = 'Text ' + shop.phone;
-  $('sms').href = `sms:+1${shop.phone.replace(/\D/g, '').slice(-10)}?&body=${encodeURIComponent(text)}`;
+  $('sms').href = smsLink(text);
 }
+const smsLink = text => `sms:+1${shop.phone.replace(/\D/g, '').slice(-10)}${text ? '?&body=' + encodeURIComponent(text) : ''}`;
+const question = () => `Hi TM Automotive. I have a question about the ${cur().year} ${cur().name} at ${usd(pays(cur()))}: `;
 
 /* ---------- controls ---------- */
 const on = (id, tag, f) => $(id).addEventListener('click', e => { const b = e.target.closest(tag); if (b) f(b); });
@@ -142,11 +147,17 @@ let grab = null;
 $('lot').onpointerdown = e => { if (cur().photos.length > 1) { grab = e.clientX; $('lot').setPointerCapture(e.pointerId); e.preventDefault(); } };
 $('lot').onpointermove = e => { if (grab === null) return; const d = e.clientX - grab; if (Math.abs(d) > 70) { face(st.view + (d > 0 ? 1 : -1)); grab = e.clientX; } };
 $('lot').onpointerup = $('lot').onpointercancel = () => { grab = null; };
+function dayProblem(day) {
+  if (!day) return 'Pick a day for your visit.';
+  if (day < $('day').min) return 'Pick today or a later day.';
+  const [y, m, d] = day.split('-').map(Number), date = new Date(y, m - 1, d);
+  return shop.days.includes(date.getDay()) ? '' : `We're closed on ${date.toLocaleDateString('en-US', { weekday: 'long' })}s. Pick another day.`;
+}
 /** Puts a message beside each field that needs fixing, and moves to the first one. */
 function check() {
   const problems = [
     ['who', $('who').value.trim() ? '' : 'Enter your name so we know who is coming.'],
-    ['day', !$('day').value ? 'Pick a day for your visit.' : $('day').value < $('day').min ? 'Pick today or a later day.' : ''],
+    ['day', dayProblem($('day').value)],
   ];
   for (const [id, text] of problems) {
     $(id + '-bad').textContent = text;
@@ -163,6 +174,14 @@ $('form').oninput = e => {
 };
 $('form').onsubmit = e => { e.preventDefault(); if (check()) $('sms').click(); };
 $('sms').onclick = e => { if (!check()) e.preventDefault(); };
+// Phones open their messaging app. Most computers can't text, so there the message is copied instead.
+$('ask').onclick = async e => {
+  if (matchMedia('(any-pointer: coarse)').matches) return;
+  e.preventDefault();
+  let copied = '';
+  try { await navigator.clipboard.writeText(question()); copied = ' Your message is copied.'; } catch { /* the number is enough */ }
+  $('asked').textContent = `Text us at ${shop.phone}.${copied}`;
+};
 $('copy').onclick = async () => {
   if (!check()) return;
   try { await navigator.clipboard.writeText($('text').textContent); $('done').textContent = 'Copied'; }
@@ -176,6 +195,7 @@ try {
   CARS = data.vehicles;
   shop = data.settings;
   for (const k of ['address', 'phone', 'hours']) $(k).textContent = shop[k];
+  $('phone').href = smsLink();
   const today = new Date(), two = n => String(n).padStart(2, '0');
   $('day').min = `${today.getFullYear()}-${two(today.getMonth() + 1)}-${two(today.getDate())}`;
   if (CARS.length) {

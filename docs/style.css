@@ -53,6 +53,8 @@ legend{padding:0;margin-bottom:6px;font-size:14px}
 .pill{min-height:44px;padding:0 15px;border-radius:99px;border:2px solid #6b625a;background:none;font-weight:600}
 .pill[aria-pressed=true]{background:#fff;color:#17130f;border-color:#fff}
 #bar .cta{background:#3e75b5;color:#fff}
+#acts{display:grid;gap:8px;max-width:100%}a.pill{display:inline-flex;align-items:center;justify-content:center;color:inherit;text-decoration:none}
+#asked{font-size:14px;max-width:24ch}#asked:empty{display:none}
 #facts{display:flex;gap:36px}#facts span{display:block;font-size:14px;margin-bottom:6px}
 #say{font-size:14px;margin-top:4px}
 /* lineup */
@@ -102,7 +104,7 @@ h1{top:92px;font-size:min(43vw,250px,calc(190vw/var(--n,5)))}
 #detail .in,#quote .in{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:620px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){#stage{height:clamp(480px,60svh,560px)}#cards{gap:10px}#cards button{padding:14px 14px 18px;font-size:14px}#cards .big{font-size:30px}#lot{bottom:27%}#angles{gap:4px}#angles button{width:54px;height:44px}#bar .in{grid-template-columns:minmax(0,1fr)}nav a:first-child{display:none}}
+@media(max-width:520px){#stage{height:clamp(480px,60svh,560px)}#cards{gap:10px}#cards button{padding:14px 14px 18px;font-size:14px}#cards .big{font-size:30px}#lot{bottom:27%}#angles{gap:4px}#angles button{width:54px;height:44px}#bar .in{grid-template-columns:minmax(0,1fr)}#asked{max-width:none}#stage nav a:first-child{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* ordinary photos, with their background still in, sit on the stage as framed prints */
 .shot.print img{border:8px solid #fff;border-radius:18px;box-shadow:0 14px 30px #0005}
@@ -117,6 +119,7 @@ h1{top:92px;font-size:min(43vw,250px,calc(190vw/var(--n,5)))}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:absolute;left:12px;top:-80px;z-index:30;padding:12px 18px;border-radius:0 0 12px 12px;background:#fff;color:#17130f;font-weight:600}.skip:focus{top:0}
 h1:focus{outline:none}
+#phone{display:inline-block;padding:10px 4px;color:inherit;font-weight:600}
 footer nav{flex-wrap:wrap;margin-left:auto}
 footer nav a,footer nav button{padding:10px 12px;min-height:44px;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline}
 #cookies{position:fixed;z-index:20;left:16px;right:16px;bottom:16px;max-width:560px;margin:auto;padding:18px 20px;border-radius:16px;background:#fff;color:#17130f;box-shadow:0 8px 40px #0007;border:2px solid #17130f}
