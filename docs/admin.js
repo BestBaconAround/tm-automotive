@@ -1,12 +1,15 @@
 import { api as call, DEMO, photoUrl } from './api.js';
 import { draw, NAMES } from './draw.js';
+import { frontCar, pays } from './rules.js';
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const FIELDS = ['name', 'year', 'miles', 'price', 'type', 'owners', 'mpg', 'seats', 'stage', 'notes', 'shape', 'paint'];
-const BLANK = { name: '', year: new Date().getFullYear() - 5, miles: '', price: '', type: 'Cars', owners: '', mpg: '', seats: '', stage: '#ffc933', notes: '', shape: 'sedan', paint: '#1f3fd0', visible: 1, photos: [] };
+const FIELDS = ['name', 'year', 'miles', 'price', 'sale', 'type', 'owners', 'mpg', 'seats', 'stage', 'notes', 'shape', 'paint'];
+const BLANK = { name: '', year: new Date().getFullYear() - 5, miles: '', price: '', sale: '', type: 'Cars', owners: '', mpg: '', seats: '', stage: '#ffc933', notes: '', shape: 'sedan', paint: '#1f3fd0', visible: 1, photos: [] };
 let cars = [], open = null; // open: the id being edited, or null for a new vehicle
 
+const usd = n => '$' + n.toLocaleString('en-US');
+const cost = c => usd(pays(c)) + (pays(c) < c.price ? ` on sale, was ${usd(c.price)}` : '');
 const say = (box, text, bad) => { const p = box.querySelector('.msg'); p.textContent = text; p.classList.toggle('bad', !!bad); };
 async function api(...request) {
   try { return await call(...request); } catch (e) {
@@ -42,11 +45,26 @@ async function load() {
   for (const k of ['phone', 'hours', 'address']) $(k).value = data.settings[k];
   $('live').checked = data.settings.live === '1';
   $('lock').textContent = DEMO ? 'This is a demo. Your changes are saved only in this browser, so nobody else sees them.' : $('live').checked ? 'The site is open to anyone with the address.' : 'The site is locked. Only someone signed in here can see it.';
+  front(data.settings.front);
   $('clear').hidden = !cars.some(c => c.sample);
   $('rows').innerHTML = cars.map(c => `<li class="item" data-id="${c.id}"><div class="pic" aria-hidden="true" style="background:${c.stage}">${c.photos.length ? `<img src="${photoUrl(c.photos[0].id)}" alt="">` : draw(c)}</div>
-<div><b>${c.year} ${esc(c.name)}</b><br>$${c.price.toLocaleString('en-US')}, ${c.miles.toLocaleString('en-US')} miles${c.sample ? '<br>Sample' : ''}${c.visible ? '' : '<br>Hidden from the site'}</div>
+<div><b>${c.year} ${esc(c.name)}</b><br>${cost(c)}, ${c.miles.toLocaleString('en-US')} miles${c.sample ? '<br>Sample' : ''}${c.visible ? '' : '<br>Hidden from the site'}</div>
 <div class="acts"><button data-do="edit">Edit<span class="vh"> ${c.year} ${esc(c.name)}</span></button><button data-do="delete">Delete<span class="vh"> ${c.year} ${esc(c.name)}</span></button></div></li>`).join('') || '<li>No vehicles yet.</li>';
   show(true);
+}
+
+/** Fills the front car choices, and says which car that puts on the stage right now. */
+function front(choice) {
+  const shown = cars.filter(c => c.visible), now = frontCar(shown, choice), picked = cars.find(c => c.id === choice);
+  const option = (value, text) => `<option value="${value}">${esc(text)}</option>`;
+  $('front').innerHTML = option('newest', 'The newest car') + option('price', 'The most expensive car') + option('sale', 'The car on sale, biggest savings first')
+    + `<optgroup label="Always this car">${cars.map(c => option(c.id, `${c.year} ${c.name}, ${usd(pays(c))}${c.visible ? '' : ' (hidden)'}`)).join('')}</optgroup>`;
+  const gone = !['newest', 'price', 'sale'].includes(choice) && !picked;
+  $('front').value = gone ? 'price' : choice;
+  const why = gone ? 'The car you picked was deleted, so the most expensive one is shown. '
+    : picked && !picked.visible ? 'The car you picked is hidden, so the most expensive one is shown. '
+    : choice === 'sale' && !shown.some(c => pays(c) < c.price) ? 'Nothing is on sale, so the most expensive car is shown. To start a sale, edit a vehicle and fill in its sale price. ' : '';
+  $('front-now').textContent = now ? `${why}Front and center now: ${now.year} ${now.name}, ${cost(now)}.` : 'No vehicles are on the site.';
 }
 
 /* ---------- one vehicle ---------- */
@@ -60,7 +78,7 @@ function edit(id) {
   $('title').textContent = id ? `Edit ${c.year} ${c.name}` : 'Add a vehicle';
   for (const f of FIELDS) $(f).value = c[f] ?? '';
   $('visible').checked = !!c.visible;
-  $('list').hidden = $('shop').hidden = true;
+  $('list').hidden = $('shop').hidden = $('front-box').hidden = true;
   $('edit').hidden = false;
   $('pictures').hidden = !id;
   say($('vehicle'), id ? '' : 'Save first, then you can add pictures.');
@@ -75,7 +93,7 @@ const pictures = c => {
 };
 function close() {
   $('edit').hidden = true;
-  $('list').hidden = $('shop').hidden = false;
+  $('list').hidden = $('shop').hidden = $('front-box').hidden = false;
   $('top').focus();
 }
 
@@ -174,6 +192,14 @@ $('photos').onchange = e => {
     await api('admin/photos/' + encodeURIComponent(id), 'PUT', { alt });
     await load();
     say($('pictures'), 'Description saved.');
+  });
+};
+$('front-form').onsubmit = e => {
+  e.preventDefault();
+  act($('front-form'), e.submitter, async () => {
+    await api('admin/front', 'PUT', { front: $('front').value });
+    await load();
+    say($('front-form'), 'Saved.');
   });
 };
 $('settings').onsubmit = e => {

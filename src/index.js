@@ -1,7 +1,7 @@
-import { DEFAULTS, Refusal, readSettings, readVehicle, whole, words } from '../docs/rules.js';
+import { DEFAULTS, Refusal, readFront, readSettings, readVehicle, whole, words } from '../docs/rules.js';
 import { samples } from '../docs/samples.js';
 
-const FIELDS = ['name', 'year', 'miles', 'price', 'type', 'shape', 'paint', 'stage', 'owners', 'mpg', 'seats', 'notes', 'visible', 'sample'];
+const FIELDS = ['name', 'year', 'miles', 'price', 'sale', 'type', 'shape', 'paint', 'stage', 'owners', 'mpg', 'seats', 'notes', 'visible', 'sample'];
 const SESSION_DAYS = 14;
 const MAX_PHOTO = 1_900_000; // D1 stores at most 2 MB in one row
 const MAX_PHOTOS = 20;
@@ -17,7 +17,7 @@ let ready;
 async function setUp(db) {
   await db.batch([
     `CREATE TABLE IF NOT EXISTS vehicles (id TEXT PRIMARY KEY, name TEXT NOT NULL, year INTEGER NOT NULL, miles INTEGER NOT NULL,
-      price INTEGER NOT NULL, type TEXT NOT NULL, shape TEXT NOT NULL, paint TEXT NOT NULL, stage TEXT NOT NULL,
+      price INTEGER NOT NULL, sale INTEGER, type TEXT NOT NULL, shape TEXT NOT NULL, paint TEXT NOT NULL, stage TEXT NOT NULL,
       owners INTEGER, mpg INTEGER, seats INTEGER, notes TEXT NOT NULL DEFAULT '', visible INTEGER NOT NULL DEFAULT 1,
       sample INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)`,
     `CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, vehicle TEXT NOT NULL, mime TEXT NOT NULL, w INTEGER NOT NULL, h INTEGER NOT NULL,
@@ -28,6 +28,8 @@ async function setUp(db) {
     'CREATE TABLE IF NOT EXISTS fails (ip TEXT NOT NULL, at INTEGER NOT NULL)',
     'CREATE INDEX IF NOT EXISTS fails_ip ON fails (ip, at)',
   ].map(q => db.prepare(q)));
+  // Databases made before sale prices existed do not have this column yet.
+  if (!await db.prepare("SELECT 1 FROM pragma_table_info('vehicles') WHERE name = 'sale'").first()) await db.prepare('ALTER TABLE vehicles ADD COLUMN sale INTEGER').run();
   if (await db.prepare("SELECT 1 FROM settings WHERE key = 'seeded'").first()) return;
   // Fixed ids, so two first visits at once cannot add the samples twice.
   await db.batch([
@@ -35,6 +37,8 @@ async function setUp(db) {
     db.prepare("INSERT OR IGNORE INTO settings VALUES ('seeded', '1')"),
   ]);
 }
+const saveSettings = (db, next) => db.batch(Object.entries(next).map(([k, v]) =>
+  db.prepare('INSERT INTO settings VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value').bind(k, v)));
 const insertVehicle = (db, id, v, created, or = '') =>
   db.prepare(`INSERT ${or} INTO vehicles (id, ${FIELDS}, created) VALUES (?, ${FIELDS.map(() => '?')}, ?)`)
     .bind(id, ...FIELDS.map(f => v[f]), created);
@@ -167,11 +171,12 @@ async function admin(request, env, url) {
     case 'DELETE photos/id':
       await db.prepare('DELETE FROM photos WHERE id = ?').bind(id).run();
       return json({ ok: true });
-    case 'PUT settings': {
-      const next = readSettings(await body(request));
-      await db.batch(Object.entries(next).map(([k, v]) => db.prepare('INSERT INTO settings VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value').bind(k, v)));
+    case 'PUT settings':
+      await saveSettings(db, readSettings(await body(request)));
       return json({ ok: true });
-    }
+    case 'PUT front':
+      await saveSettings(db, { front: readFront(await body(request), await vehicles(db, true)) });
+      return json({ ok: true });
   }
   throw new Refusal(404, 'Not found.');
 }

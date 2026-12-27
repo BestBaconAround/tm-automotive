@@ -35,6 +35,12 @@ After that, each push to `main` updates the site. Changing `ADMIN_PASSWORD` sign
 - If you add analytics or ads, turn the notice in `docs/cookies.js` into a real choice made before they load.
 - Delete `docs/prototype.js` and `docs/prototype-photos/`.
 
+## The front and center car
+
+At the top of `/admin`, choose which vehicle visitors see first: the newest, the most expensive, the one on sale, or one you pick. If several are on sale, the one with the biggest savings in dollars shows. If none are, or your pick is hidden or deleted, the most expensive shows. A link to a specific vehicle still opens on that vehicle.
+
+To put a vehicle on sale, edit it and fill in its sale price. Empty the field to end the sale.
+
 ## Tests
 
-`npm test` starts a temporary copy of the site and checks the lock, sign-in, vehicles, pictures and settings.
+`npm test` starts a temporary copy of the site and checks the lock, sign-in, vehicles, pictures, sale prices, the front car and settings.

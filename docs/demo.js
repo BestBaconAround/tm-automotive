@@ -1,7 +1,7 @@
 // Stands in for the server on GitHub Pages. This is a DEMO: anyone can read this file, sign-in protects
 // nothing, and every change stays in the browser that made it.
 import { prototypes } from './prototype.js';
-import { DEFAULTS, Refusal, readSettings, readVehicle, words } from './rules.js';
+import { DEFAULTS, Refusal, readFront, readSettings, readVehicle, words } from './rules.js';
 import { samples } from './samples.js';
 
 const USER = 'admin', PASSWORD = 'admin';
@@ -23,6 +23,7 @@ async function read() {
   const data = await get('data') || {
     vehicles: [...structuredClone(prototypes), ...samples.map((v, i) => ({ ...v, id: `sample-${i + 1}`, photos: [] }))], settings: { ...DEFAULTS },
   };
+  data.settings = { ...DEFAULTS, ...data.settings }; // a browser may hold data from before a setting existed
   for (const p of data.vehicles.flatMap(v => v.photos)) {
     if (!urls.has(p.id)) { const blob = await get(p.id); if (blob) urls.set(p.id, URL.createObjectURL(blob)); }
   }
@@ -65,7 +66,8 @@ export async function handle(path, method, body) {
     case 'POST photos/id/first': car.photos.sort((a, b) => (b.id === id) - (a.id === id)); break;
     case 'PUT photos/id': car.photos.find(p => p.id === id).alt = words(body.alt, 'Description', 150); break;
     case 'DELETE photos/id': car.photos = car.photos.filter(p => p.id !== id); await drop([{ id }]); break;
-    case 'PUT settings': data.settings = readSettings(body); break;
+    case 'PUT settings': Object.assign(data.settings, readSettings(body)); break;
+    case 'PUT front': data.settings.front = readFront(body, data.vehicles); break;
     default: throw new Refusal(404, 'Not found.');
   }
   await save(data);

@@ -1,5 +1,6 @@
 import { api, DEMO, photoUrl } from './api.js';
 import { draw } from './draw.js';
+import { frontCar, pays } from './rules.js';
 
 const $ = i => document.getElementById(i);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -8,6 +9,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const mix = (color, percent, other) => `color-mix(in srgb, ${color}, ${other} ${percent}%)`;
 const usd = n => '$' + n.toLocaleString('en-US');
 const miles = v => `${v.miles.toLocaleString('en-US')} miles`;
+
+const onSale = v => pays(v) < v.price;
+const priceTag = v => usd(pays(v)) + (onSale(v) ? ` <s><span class="vh">was </span>${usd(v.price)}</s>` : '');
 
 let CARS = [], shop = {};
 const st = { car: 0, view: 0, scene: 'studio', type: '', sort: '' };
@@ -52,12 +56,12 @@ function park(dir) {
 
 function lineup() {
   const list = CARS.map((c, n) => [c, n]).filter(([c]) => !st.type || c.type === st.type), k = st.sort;
-  if (k) list.sort(([a], [b]) => (a[k] - b[k]) * (k === 'year' ? -1 : 1));
+  if (k) { const by = v => (k === 'price' ? pays(v) : v[k]); list.sort(([a], [b]) => (by(a) - by(b)) * (k === 'year' ? -1 : 1)); }
   $('types').innerHTML = ['', ...new Set(CARS.map(c => c.type))].map(t =>
     `<button class="pill" data-t="${esc(t)}" aria-pressed="${st.type === t}">${esc(t) || 'All'} (${CARS.filter(c => !t || c.type === t).length})</button>`).join('');
   $('count').textContent = `${list.length} vehicles shown`;
   $('cards').innerHTML = list.map(([c, n]) =>
-    `<li><button data-n="${n}" style="--b:${c.stage}"><span class="big">${esc(c.name)}</span><span>${c.year}, ${miles(c)}</span><strong>${usd(c.price)}</strong><span aria-hidden="true">${small(c)}</span></button></li>`).join('');
+    `<li><button data-n="${n}" style="--b:${c.stage}"><span class="big">${esc(c.name)}</span><span>${c.year}, ${miles(c)}</span><strong>${priceTag(c)}${onSale(c) ? ' <span class="tag">Sale</span>' : ''}</strong><span aria-hidden="true">${small(c)}</span></button></li>`).join('');
 }
 
 const angles = v => v.photos.map((p, n) => `<button data-v="${n}" aria-pressed="${n === st.view}" aria-label="${esc(p.alt || `Picture ${n + 1}`)}"><img src="${photoUrl(p.id)}" alt=""></button>`).join('');
@@ -69,8 +73,8 @@ function render(dir) {
   $('sky').innerHTML = SKY[st.scene]();
   $('name').textContent = v.name;
   $('name').style.setProperty('--n', Math.max(3, v.name.length));
-  $('full').textContent = `${v.year} ${v.name}, fixed price`;
-  $('price').textContent = usd(v.price);
+  $('full').textContent = `${v.year} ${v.name}, ${onSale(v) ? 'fixed sale price' : 'fixed price'}`;
+  $('price').innerHTML = priceTag(v);
   $('yr').textContent = v.year;
   $('mi').textContent = v.miles.toLocaleString('en-US');
   $('say').textContent = $('dnote').textContent = v.sample ? 'Sample vehicle, not for sale' : '';
@@ -85,9 +89,9 @@ function render(dir) {
   $('specs').innerHTML = [['Previous owners', v.owners], ['Highway mpg', v.mpg], ['Seats', v.seats]]
     .filter(([, n]) => n !== null).map(([k, n]) => `<div><dt>${k}</dt><dd>${n}</dd></div>`).join('');
   $('notes').textContent = v.notes;
-  $('sum').textContent = `${v.year} ${v.name}, ${miles(v)}, ${usd(v.price)}`;
+  $('sum').textContent = `${v.year} ${v.name}, ${miles(v)}, ${usd(pays(v))}${onSale(v) ? ` on sale, was ${usd(v.price)}` : ''}`;
   $('mini').innerHTML = small(v);
-  $('now').textContent = `Vehicle ${st.car + 1} of ${CARS.length}: ${v.year} ${v.name}, ${usd(v.price)} fixed price, ${miles(v)}${v.photos.length > 1 ? `. Showing ${v.photos[st.view].alt || `picture ${st.view + 1}`}` : ''}`;
+  $('now').textContent = `Vehicle ${st.car + 1} of ${CARS.length}: ${v.year} ${v.name}, ${usd(pays(v))} ${onSale(v) ? `fixed sale price, was ${usd(v.price)}` : 'fixed price'}, ${miles(v)}${v.photos.length > 1 ? `. Showing ${v.photos[st.view].alt || `picture ${st.view + 1}`}` : ''}`;
   compose();
   park(dir);
 }
@@ -117,7 +121,7 @@ function compose() {
     when = ' on ' + new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   }
   if (time) when += ' at ' + time;
-  const text = `Hi TM Automotive${who ? ', this is ' + who : ''}. I'd like to book an appointment to see the ${v.year} ${v.name} at ${usd(v.price)}${when}.`;
+  const text = `Hi TM Automotive${who ? ', this is ' + who : ''}. I'd like to book an appointment to see the ${v.year} ${v.name} at ${usd(pays(v))}${when}.`;
   $('text').textContent = text;
   $('sms').textContent = 'Text ' + shop.phone;
   $('sms').href = `sms:+1${shop.phone.replace(/\D/g, '').slice(-10)}?&body=${encodeURIComponent(text)}`;
@@ -175,7 +179,9 @@ try {
   const today = new Date(), two = n => String(n).padStart(2, '0');
   $('day').min = `${today.getFullYear()}-${two(today.getMonth() + 1)}-${two(today.getDate())}`;
   if (CARS.length) {
-    st.car = Math.max(0, CARS.findIndex(c => '#v-' + c.id === location.hash));
+    // A link to one vehicle opens on it. Everyone else starts with the car the admin put front and center.
+    const linked = CARS.findIndex(c => '#v-' + c.id === location.hash);
+    st.car = linked < 0 ? CARS.indexOf(frontCar(CARS, shop.front)) : linked;
     $('empty').hidden = true;
     $('site').hidden = false;
     lineup();

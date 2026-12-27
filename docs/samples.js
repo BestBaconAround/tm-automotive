@@ -12,4 +12,4 @@ const rows = [
   ['Crossover', 'suv', 'SUVs', 27300, 2022, 28700, '#4a4b52', '#ffc2a1', 1, 32, 5],
 ];
 export const samples = rows.map(([name, shape, type, price, year, miles, paint, stage, owners, mpg, seats]) =>
-  ({ name, shape, type, price, year, miles, paint, stage, owners, mpg, seats, notes: '', visible: 1, sample: 1 }));
+  ({ name, shape, type, price, year, miles, paint, stage, owners, mpg, seats, sale: null, notes: '', visible: 1, sample: 1 }));

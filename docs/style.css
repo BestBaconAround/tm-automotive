@@ -63,6 +63,8 @@ legend{padding:0;margin-bottom:6px;font-size:14px}
 #cards svg,#cards img{width:112%;margin:auto -6% 0;padding-top:28px;height:auto;transition:transform .35s}
 #cards button:hover svg{transform:translateX(8px)}
 #cards strong{font-size:20px}
+s{font-weight:600;font-size:.7em;margin-left:4px;white-space:nowrap}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;background:#17130f;color:#fff;font-size:14px;vertical-align:2px}
 #tools{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-top:20px}
 #tools label{display:flex;align-items:center;gap:10px}
 #tools .pill,#copy{border-color:var(--line)}#tools .pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}

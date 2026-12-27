@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { frontCar } from '../docs/rules.js';
 
 const PORT = 8791, BASE = `http://localhost:${PORT}`, PASSWORD = 'a-long-test-password';
 const dir = mkdtempSync(join(tmpdir(), 'tm-'));
@@ -71,11 +72,32 @@ test('a vehicle can be added, changed, hidden and deleted', async () => {
   assert.equal((await call('/photo/' + second.id)).status, 404);
 });
 test('bad details are refused with a reason', async () => {
-  for (const bad of [{ name: ' ' }, { price: -1 }, { year: 'soon' }, { miles: 1.5 }, { type: 'Boats' }, { stage: 'red;x' }]) {
+  for (const bad of [{ name: ' ' }, { price: -1 }, { year: 'soon' }, { miles: 1.5 }, { type: 'Boats' }, { stage: 'red;x' }, { sale: car.price }, { sale: 0 }]) {
     const r = await call('/api/admin/vehicles', 'POST', { ...car, ...bad });
     assert.equal(r.status, 400, JSON.stringify(bad));
     assert.ok((await r.json()).error);
   }
+});
+test('the admin chooses the front and center car', async () => {
+  const site = async () => (await call('/api/site')).json();
+  const set = front => call('/api/admin/front', 'PUT', { front });
+  assert.equal((await site()).settings.front, 'newest');
+  assert.equal((await set('cheapest')).status, 400);
+  assert.equal((await set('sale')).status, 200);
+  const { id } = await (await call('/api/admin/vehicles', 'POST', { ...car, sale: 11990 })).json();
+  const { vehicles, settings } = await site();
+  assert.deepEqual([frontCar(vehicles, settings.front).id, frontCar(vehicles, 'sale').sale], [id, 11990]);
+  assert.equal((await set(id)).status, 200);
+  await call('/api/admin/settings', 'PUT', { phone: '(555) 555-0142', address: '', hours: '' });
+  assert.equal((await site()).settings.front, id, 'saving contact details keeps the choice');
+  await call('/api/admin/vehicles/' + id, 'DELETE');
+});
+test('the front car is sensible in every case', () => {
+  const cars = [{ id: 'new', price: 9000 }, { id: 'top', price: 30000, sale: null }, { id: 'small', price: 31000, sale: 29500 }, { id: 'big', price: 20000, sale: 17000 }];
+  const front = (choice, list = cars) => frontCar(list, choice)?.id;
+  assert.deepEqual(['newest', 'price', 'sale', 'small', 'deleted'].map(c => front(c)), ['new', 'top', 'big', 'small', 'top']);
+  assert.equal(front('sale', cars.slice(0, 2)), 'top', 'nothing on sale');
+  assert.equal(front('sale', []), undefined);
 });
 test('the site opens to the public only when the admin says so', async () => {
   const s = { phone: '(555) 555-0142', address: 'A', hours: 'B' };
