@@ -11,6 +11,8 @@ The pages are in `docs/`. They run in two places:
 
 In **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/docs`. The site appears at https://bestbaconaround.github.io/tm-automotive/ with the admin page at `/admin`.
 
+GitHub lets browsers keep files for 10 minutes. After changing a style or script, raise the `?v=` number on its links in `docs/*.html`, so nobody sees a new page with old styles.
+
 ## Run the full version on your computer
 
 You need Node.js 22 or newer.
