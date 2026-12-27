@@ -40,7 +40,8 @@ Show the used vehicles on the TM Automotive lot with their real pictures, year, 
 - A vehicle without pictures is shown as a drawing.
 - The admin chooses which vehicle is shown first, can set a sale price, and picks the weekdays visitors can book.
 - A shopper can also ask a question by text without booking.
-- The site has no place for inspection results yet.
+- Each vehicle has a 12-item first car checklist, ticked by the admin and shown to shoppers. New vehicles start with nothing ticked. The items are a draft in `docs/checklist.js`, **(assumed)** until the owner says what the inspection covers.
+- `docs/guide.html` is a guide for first-time buyers with the same checklist. Things only the buyer can do are kept apart from the per-vehicle items.
 - Prototype only for now; it is not for the public and asks search engines not to list it.
 - The vehicle stage is approved and saved as the `version-2` branch. Do not redesign it, and never push to that branch.
 - A 3D showroom is a separate experiment. If added, it is an optional button, and the current stage still loads for everyone.
@@ -58,7 +59,7 @@ Show the used vehicles on the TM Automotive lot with their real pictures, year, 
 - F-150 pictures, `docs/prototype-photos/f150-*.webp`: prototype only. The owner has said they must not be in the official version. Year, miles and price came from the owner.
 - GTI pictures, `docs/prototype-photos/gti-*.webp`: public use in the prototype is approved. **(assumed)** Not for the official version. Year, miles and price are made up.
 - The ten other vehicles in `docs/samples.js` are invented, as are the phone number, address and hours.
-- The sample vehicles have no inspection records. Do not present any of them as inspected.
+- The sample vehicles have no inspection records. Their checklists are fully ticked at the owner's request, and must always be labeled as samples.
 - There are no reviews, sales figures, awards, warranties or financing offers. Do not invent any.
 
 ## Product Principles

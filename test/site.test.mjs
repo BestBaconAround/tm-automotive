@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ALL, ticked, TOTAL } from '../docs/checklist.js';
 import { frontCar } from '../docs/rules.js';
 
 const PORT = 8791, BASE = `http://localhost:${PORT}`, PASSWORD = 'a-long-test-password';
@@ -38,7 +39,7 @@ test('prototype files are never sent to the real site', async () => {
   for (const p of ['demo.js', 'prototype.js', 'samples.js', 'showroom.js', 'showroom.css', 'showroom-test', 'showroom-test.html', 'prototype-photos/f150-1.webp', 'prototype-photos/gti-1.webp']) {
     assert.equal((await call('/' + p)).status, 404, p);
   }
-  for (const p of ['admin', 'privacy', 'terms', 'app.js', 'rules.js']) assert.equal((await call('/' + p)).status, 200, p);
+  for (const p of ['admin', 'privacy', 'terms', 'guide', 'checklist.js', 'app.js', 'rules.js']) assert.equal((await call('/' + p)).status, 200, p);
 });
 test('every style and script link carries the same version', () => {
   const docs = new URL('../docs/', import.meta.url), versions = new Set();
@@ -93,6 +94,17 @@ test('bad details are refused with a reason', async () => {
     assert.equal(r.status, 400, JSON.stringify(bad));
     assert.ok((await r.json()).error);
   }
+});
+test('a vehicle shows only the checklist boxes the admin ticked', async () => {
+  const find = async id => (await (await call('/api/site')).json()).vehicles.find(v => v.id === id);
+  assert.equal(ticked((await find('sample-1')).checks).length, TOTAL, 'samples are fully ticked');
+  const { id } = await (await call('/api/admin/vehicles', 'POST', car)).json();
+  assert.equal((await find(id)).checks, '', 'a new vehicle starts with nothing ticked');
+  await call('/api/admin/vehicles/' + id, 'PUT', { ...car, checks: 'brakes,made-up,title' });
+  assert.equal((await find(id)).checks, 'title,brakes');
+  await call('/api/admin/vehicles/' + id, 'PUT', { ...car, checks: ALL });
+  assert.equal((await find(id)).checks, ALL);
+  await call('/api/admin/vehicles/' + id, 'DELETE');
 });
 test('the admin chooses the front and center car', async () => {
   const site = async () => (await call('/api/site')).json();

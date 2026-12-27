@@ -1,8 +1,9 @@
 // Stands in for the server on GitHub Pages. This is a DEMO: anyone can read this file, sign-in protects
 // nothing, and every change stays in the browser that made it.
-import { prototypes } from './prototype.js?v=5';
-import { DEFAULTS, Refusal, readFront, readSettings, readVehicle, words } from './rules.js?v=5';
-import { samples } from './samples.js?v=5';
+import { ALL } from './checklist.js?v=6';
+import { prototypes } from './prototype.js?v=6';
+import { DEFAULTS, Refusal, readFront, readSettings, readVehicle, words } from './rules.js?v=6';
+import { samples } from './samples.js?v=6';
 
 const USER = 'admin', PASSWORD = 'admin';
 const urls = new Map();
@@ -24,6 +25,7 @@ async function read() {
     vehicles: [...structuredClone(prototypes), ...samples.map((v, i) => ({ ...v, id: `sample-${i + 1}`, photos: [] }))], settings: { ...DEFAULTS },
   };
   data.settings = { ...DEFAULTS, ...data.settings }; // a browser may hold data from before a setting existed
+  for (const v of data.vehicles) v.checks ??= v.sample ? ALL : ''; // the same goes for vehicles saved before the checklist
   for (const p of data.vehicles.flatMap(v => v.photos)) {
     if (!urls.has(p.id)) { const blob = await get(p.id); if (blob) urls.set(p.id, URL.createObjectURL(blob)); }
   }

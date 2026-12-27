@@ -1,6 +1,7 @@
-import { api, DEMO, photoUrl } from './api.js?v=5';
-import { draw } from './draw.js?v=5';
-import { frontCar, pays } from './rules.js?v=5';
+import { api, DEMO, photoUrl } from './api.js?v=6';
+import { CHECKS, ticked, TOTAL } from './checklist.js?v=6';
+import { draw } from './draw.js?v=6';
+import { frontCar, pays } from './rules.js?v=6';
 
 const $ = i => document.getElementById(i);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,6 +13,18 @@ const miles = v => `${v.miles.toLocaleString('en-US')} miles`;
 
 const onSale = v => pays(v) < v.price;
 const priceTag = v => usd(pays(v)) + (onSale(v) ? ` <s><span class="vh">was </span>${usd(v.price)}</s>` : '');
+
+const tally = v => { const n = ticked(v.checks).length; return n === TOTAL ? `All ${TOTAL} boxes checked` : `${n} of ${TOTAL} boxes checked`; };
+/** Shows only what was ticked for this vehicle. Samples always say that nobody inspected them. */
+function checklist(v) {
+  const has = ticked(v.checks);
+  $('ch').textContent = has.length ? tally(v) : 'First car checklist';
+  $('chnote').textContent = !has.length ? "We haven't filled in the checklist for this vehicle yet. Ask us about anything on it."
+    : v.sample ? 'Sample checklist, to show how it will look. Nobody has inspected this vehicle.'
+    : `What we found when we checked this ${v.name}. It isn't a warranty, so please look for yourself too.`;
+  $('chlist').innerHTML = has.length ? CHECKS.map(g => `<div><h3>${g.title}</h3><ul>${g.items.map(([id, label]) =>
+    `<li class="${has.includes(id) ? 'yes' : 'no'}"><span class="vh">${has.includes(id) ? 'Checked: ' : 'Not checked: '}</span>${label}</li>`).join('')}</ul></div>`).join('') : '';
+}
 
 let CARS = [], shop = {};
 const st = { car: 0, view: 0, scene: 'studio', type: '', sort: '' };
@@ -61,7 +74,7 @@ function lineup() {
     `<button data-t="${esc(t)}" aria-pressed="${st.type === t}">${esc(t) || 'All'} (${CARS.filter(c => !t || c.type === t).length})</button>`).join('');
   $('count').textContent = `${list.length} vehicles shown`;
   $('cards').innerHTML = list.map(([c, n]) =>
-    `<li><button data-n="${n}"><span class="big">${esc(c.name)}</span><span>${c.year}, ${miles(c)}</span><strong>${priceTag(c)}${onSale(c) ? ' <span class="tag">Sale</span>' : ''}</strong><span class="pic" aria-hidden="true">${small(c)}</span></button></li>`).join('');
+    `<li><button data-n="${n}"><span class="big">${esc(c.name)}</span><span>${c.year}, ${miles(c)}</span><strong>${priceTag(c)}${onSale(c) ? ' <span class="tag">Sale</span>' : ''}</strong>${ticked(c.checks).length ? `<span class="tally${ticked(c.checks).length === TOTAL ? ' yes' : ''}">${tally(c)}${c.sample ? ' (sample)' : ''}</span>` : ''}<span class="pic" aria-hidden="true">${small(c)}</span></button></li>`).join('');
 }
 
 const angles = v => v.photos.map((p, n) => `<button data-v="${n}" aria-pressed="${n === st.view}" aria-label="${esc(p.alt || `Picture ${n + 1}`)}"><img src="${photoUrl(p.id)}" alt=""></button>`).join('');
@@ -91,6 +104,7 @@ function render(dir) {
   $('specs').innerHTML = [['Previous owners', v.owners], ['Highway mpg', v.mpg], ['Seats', v.seats]]
     .filter(([, n]) => n !== null).map(([k, n]) => `<div><dt>${k}</dt><dd>${n}</dd></div>`).join('');
   $('notes').textContent = v.notes;
+  checklist(v);
   $('sum').textContent = `${v.year} ${v.name}, ${miles(v)}, ${usd(pays(v))}${onSale(v) ? ` on sale, was ${usd(v.price)}` : ''}`;
   $('mini').innerHTML = small(v);
   $('now').textContent = `Vehicle ${st.car + 1} of ${CARS.length}: ${v.year} ${v.name}, ${usd(pays(v))} ${onSale(v) ? `fixed sale price, was ${usd(v.price)}` : 'fixed price'}, ${miles(v)}${v.photos.length > 1 ? `. Showing ${v.photos[st.view].alt || `picture ${st.view + 1}`}` : ''}`;

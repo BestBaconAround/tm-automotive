@@ -1,7 +1,8 @@
+import { ALL } from '../docs/checklist.js';
 import { DEFAULTS, Refusal, readFront, readSettings, readVehicle, whole, words } from '../docs/rules.js';
 import { samples } from '../docs/samples.js';
 
-const FIELDS = ['name', 'year', 'miles', 'price', 'sale', 'type', 'shape', 'paint', 'stage', 'owners', 'mpg', 'seats', 'notes', 'visible', 'sample'];
+const FIELDS = ['name', 'year', 'miles', 'price', 'sale', 'type', 'shape', 'paint', 'stage', 'owners', 'mpg', 'seats', 'notes', 'checks', 'visible', 'sample'];
 const SESSION_DAYS = 14;
 const MAX_PHOTO = 1_900_000; // D1 stores at most 2 MB in one row
 const MAX_PHOTOS = 20;
@@ -18,7 +19,7 @@ async function setUp(db) {
   await db.batch([
     `CREATE TABLE IF NOT EXISTS vehicles (id TEXT PRIMARY KEY, name TEXT NOT NULL, year INTEGER NOT NULL, miles INTEGER NOT NULL,
       price INTEGER NOT NULL, sale INTEGER, type TEXT NOT NULL, shape TEXT NOT NULL, paint TEXT NOT NULL, stage TEXT NOT NULL,
-      owners INTEGER, mpg INTEGER, seats INTEGER, notes TEXT NOT NULL DEFAULT '', visible INTEGER NOT NULL DEFAULT 1,
+      owners INTEGER, mpg INTEGER, seats INTEGER, notes TEXT NOT NULL DEFAULT '', checks TEXT NOT NULL DEFAULT '', visible INTEGER NOT NULL DEFAULT 1,
       sample INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)`,
     `CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, vehicle TEXT NOT NULL, mime TEXT NOT NULL, w INTEGER NOT NULL, h INTEGER NOT NULL,
       alt TEXT NOT NULL DEFAULT '', cut INTEGER NOT NULL DEFAULT 0, pos INTEGER NOT NULL, data BLOB NOT NULL)`,
@@ -30,6 +31,13 @@ async function setUp(db) {
   ].map(q => db.prepare(q)));
   // Databases made before sale prices existed do not have this column yet.
   if (!await db.prepare("SELECT 1 FROM pragma_table_info('vehicles') WHERE name = 'sale'").first()) await db.prepare('ALTER TABLE vehicles ADD COLUMN sale INTEGER').run();
+  // Nor this one. Real vehicles start with nothing ticked, and only samples get a full list.
+  if (!await db.prepare("SELECT 1 FROM pragma_table_info('vehicles') WHERE name = 'checks'").first()) {
+    await db.batch([
+      db.prepare("ALTER TABLE vehicles ADD COLUMN checks TEXT NOT NULL DEFAULT ''"),
+      db.prepare('UPDATE vehicles SET checks = ? WHERE sample = 1').bind(ALL),
+    ]);
+  }
   if (await db.prepare("SELECT 1 FROM settings WHERE key = 'seeded'").first()) return;
   // Fixed ids, so two first visits at once cannot add the samples twice.
   await db.batch([

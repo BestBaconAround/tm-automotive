@@ -5,8 +5,8 @@
 <title>Admin | TM Automotive</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="fonts.css?v=5">
-<link rel="stylesheet" href="admin.css?v=5">
+<link rel="stylesheet" href="fonts.css?v=6">
+<link rel="stylesheet" href="admin.css?v=6">
 </head>
 <body>
 <main id="signin" hidden>
@@ -54,6 +54,7 @@
         <label>Seats<input id="seats" type="number" min="1" max="99"></label>
         <label>Background color<input id="stage" type="color"></label>
         <label class="wide">Notes for buyers<textarea id="notes" rows="4" maxlength="1000"></textarea></label>
+        <fieldset id="checks" class="wide" aria-describedby="checks-hint"><legend>First car checklist</legend><p id="checks-hint"></p></fieldset>
         <fieldset class="wide"><legend>Drawing, shown until you add pictures</legend>
           <label>Body<select id="shape"></select></label><label>Paint<input id="paint" type="color"></label><div id="preview"></div></fieldset>
         <label class="check wide"><input id="visible" type="checkbox"> Show on the site</label>
@@ -82,6 +83,6 @@
     </section>
   </main>
 </div>
-<script type="module" src="admin.js?v=5"></script>
+<script type="module" src="admin.js?v=6"></script>
 </body>
 </html>

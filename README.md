@@ -46,6 +46,12 @@ At the top of `/admin`, choose which vehicle visitors see first: the newest, the
 
 To put a vehicle on sale, edit it and fill in its sale price. Empty the field to end the sale.
 
+## The first car checklist
+
+The guide, every vehicle and the admin page share one list, in `docs/checklist.js`. To tick boxes for a vehicle, edit it at `/admin`. New vehicles start with nothing ticked, and shoppers see which boxes are ticked and which aren't. Samples show every box ticked, labeled as a sample. Saving a sample turns it into a real vehicle with empty boxes.
+
+Like the policies, `docs/guide.html` can be seen even while the site is locked. At launch, take out its `robots` line so search engines can list it.
+
 ## Tests
 
-`npm test` starts a temporary copy of the site and checks the lock, file versions, sign-in, vehicles, pictures, sale prices, the front car and settings.
+`npm test` starts a temporary copy of the site and checks the lock, file versions, sign-in, vehicles, pictures, sale prices, checklists, the front car and settings.

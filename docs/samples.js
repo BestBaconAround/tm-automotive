@@ -1,4 +1,6 @@
 // Made-up vehicles that fill the site until real ones are added. Every number here is invented.
+import { ALL } from './checklist.js?v=6';
+
 const rows = [
   ['Coupe', 'coupe', 'Cars', 24900, 2021, 34200, '#e5331f', '#ffc933', 1, 31, 4],
   ['Sedan', 'sedan', 'Cars', 17400, 2019, 52800, '#1f3fd0', '#ff8f6b', 2, 40, 5],
@@ -12,4 +14,4 @@ const rows = [
   ['Crossover', 'suv', 'SUVs', 27300, 2022, 28700, '#4a4b52', '#ffc2a1', 1, 32, 5],
 ];
 export const samples = rows.map(([name, shape, type, price, year, miles, paint, stage, owners, mpg, seats]) =>
-  ({ name, shape, type, price, year, miles, paint, stage, owners, mpg, seats, sale: null, notes: '', visible: 1, sample: 1 }));
+  ({ name, shape, type, price, year, miles, paint, stage, owners, mpg, seats, sale: null, notes: '', checks: ALL, visible: 1, sample: 1 }));

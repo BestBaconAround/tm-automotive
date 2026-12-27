@@ -1,6 +1,7 @@
-import { api as call, DEMO, photoUrl } from './api.js?v=5';
-import { draw, NAMES } from './draw.js?v=5';
-import { frontCar, pays } from './rules.js?v=5';
+import { api as call, DEMO, photoUrl } from './api.js?v=6';
+import { CHECKS, ticked, TOTAL } from './checklist.js?v=6';
+import { draw, NAMES } from './draw.js?v=6';
+import { frontCar, pays } from './rules.js?v=6';
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -39,6 +40,7 @@ function show(signedIn) {
   $('desk').hidden = !signedIn;
   if (!signedIn) $('user').focus();
 }
+const checks = () => [...$('checks').querySelectorAll('input')];
 const days = () => [...$('days').querySelectorAll('input')];
 async function load() {
   const data = await api('admin/all');
@@ -50,7 +52,7 @@ async function load() {
   front(data.settings.front);
   $('clear').hidden = !cars.some(c => c.sample);
   $('rows').innerHTML = cars.map(c => `<li class="item" data-id="${c.id}"><div class="pic" aria-hidden="true" style="background:${c.stage}">${c.photos.length ? `<img src="${photoUrl(c.photos[0].id)}" alt="">` : draw(c)}</div>
-<div><b>${c.year} ${esc(c.name)}</b><br>${cost(c)}, ${c.miles.toLocaleString('en-US')} miles${c.sample ? '<br>Sample' : ''}${c.visible ? '' : '<br>Hidden from the site'}</div>
+<div><b>${c.year} ${esc(c.name)}</b><br>${cost(c)}, ${c.miles.toLocaleString('en-US')} miles${c.sample ? '<br>Sample' : `<br>Checklist: ${ticked(c.checks).length} of ${TOTAL}`}${c.visible ? '' : '<br>Hidden from the site'}</div>
 <div class="acts"><button data-do="edit">Edit<span class="vh"> ${c.year} ${esc(c.name)}</span></button><button data-do="delete">Delete<span class="vh"> ${c.year} ${esc(c.name)}</span></button></div></li>`).join('') || '<li>No vehicles yet.</li>';
   show(true);
 }
@@ -79,6 +81,10 @@ function edit(id) {
   const c = cars.find(c => c.id === id) || BLANK;
   $('title').textContent = id ? `Edit ${c.year} ${c.name}` : 'Add a vehicle';
   for (const f of FIELDS) $(f).value = c[f] ?? '';
+  // Saving a sample makes it a real vehicle, so its made-up ticks are not carried over.
+  const has = c.sample ? [] : ticked(c.checks);
+  for (const box of checks()) box.checked = has.includes(box.value);
+  $('checks-hint').textContent = `${c.sample ? "This is a sample, so its ticks aren't real. Saving it makes it a real vehicle, starting with empty boxes. " : ''}Tick only what has really been checked on this vehicle. Shoppers see which boxes are ticked and which aren't.`;
   $('visible').checked = !!c.visible;
   $('list').hidden = $('shop').hidden = $('front-box').hidden = true;
   $('edit').hidden = false;
@@ -149,6 +155,7 @@ $('vehicle').onsubmit = e => {
   e.preventDefault();
   act($('vehicle'), e.submitter, async () => {
     const v = Object.fromEntries(FIELDS.map(f => [f, $(f).value]));
+    v.checks = checks().filter(b => b.checked).map(b => b.value).join();
     v.visible = $('visible').checked;
     const isNew = !open, id = open || (await api('admin/vehicles', 'POST', v)).id;
     if (!isNew) await api('admin/vehicles/' + id, 'PUT', v);
@@ -213,6 +220,8 @@ $('settings').onsubmit = e => {
   });
 };
 
+$('checks').insertAdjacentHTML('beforeend', CHECKS.map(g => `<div role="group" aria-label="${g.title}"><b>${g.title}</b>${g.items.map(([id, label]) =>
+  `<label class="check"><input type="checkbox" value="${id}"> ${label}</label>`).join('')}</div>`).join(''));
 $('shape').innerHTML = Object.entries(NAMES).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
 $('demo').hidden = !DEMO;
 $('live').closest('label').hidden = DEMO;

@@ -1,7 +1,7 @@
 // One way to load and save, whichever place the site is running:
 // on GitHub Pages there is no server, so demo.js keeps everything in this browser instead.
 export const DEMO = location.hostname.endsWith('.github.io');
-const demo = DEMO && await import('./demo.js?v=5');
+const demo = DEMO && await import('./demo.js?v=6');
 
 export const photoUrl = id => (demo ? demo.photoUrl(id) : `photo/${id}`);
 

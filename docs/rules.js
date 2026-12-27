@@ -1,4 +1,6 @@
 // What a vehicle and the contact details may contain. The server and the browser demo both use this.
+import { ticked } from './checklist.js?v=6';
+
 const TYPES = ['Cars', 'SUVs', 'Trucks and vans'];
 const SHAPES = ['coupe', 'sedan', 'wagon', 'suv', 'hatch', 'van', 'pickup', 'open'];
 export const DEFAULTS = { phone: '(555) 555-0142', address: '123 Main Street, Your City', hours: 'Monday to Saturday, 10 AM to 6 PM', days: '123456', live: '0', front: 'newest' };
@@ -39,6 +41,7 @@ export const readVehicle = b => ({
   mpg: whole(b.mpg, 'Highway mpg', 0, 999, true),
   seats: whole(b.seats, 'Seats', 1, 99, true),
   notes: words(b.notes, 'Notes', 1000),
+  checks: ticked(b.checks).join(),
   visible: b.visible ? 1 : 0,
   sample: 0, // once someone saves it, it is a real vehicle
 });
